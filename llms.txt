@@ -1,0 +1,11 @@
+# ADRINA — Adrina Taherkhani
+
+> Personal website of Adrina Taherkhani, a web developer and digital designer based in Antalya, Türkiye, studying Computer Programming (associate degree, 2026–2028) at Akdeniz University. The site is in Turkish (root) and English (/en/).
+
+## Pages
+- [Anasayfa / Home](index.html): newspaper-style front page with an about excerpt, project previews, gallery samples and blog links.
+- [Hakkımda](hakkimda.html) / [About](en/about.html): CV, education, experience, certificates, languages, skills, interests and class schedule.
+- [Projeler](projeler.html) / [Projects](en/projects.html): An Ongoing Study of Self (interactive editorial portfolio), The Anatomy of Motion (TouchDesigner), Beyond the Original (Photoshop image manipulation).
+- [Blog](blog.html) / [Blog](en/blog.html): The Architecture of Bias, The Illusion of Choice, Beyond the Static.
+- [Galeri](galeri.html) / [Gallery](en/gallery.html): black-and-white photographs with descriptions and quotes.
+- [İletişim](iletisim.html) / [Contact](en/contact.html): contact details and a contact form.
