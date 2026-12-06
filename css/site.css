@@ -242,7 +242,11 @@ body.page .dots code{font:inherit;background:none;padding:0}
 .jc-dot{width:8px;height:8px;border-radius:50%;background:var(--ink)}
 .jc-disc{width:min(210px,60vw);aspect-ratio:1;border-radius:50%;background:#E6E6E6;display:flex;align-items:center;justify-content:center;padding:18%;text-align:center;
   transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s,background .5s}
-.jc-t{font:400 21px/1.2 'Bodoni Moda',serif}
+.jc-t {
+  font: 400 21px/1.2 'Bodoni Moda', serif;
+  width: 100%;
+  text-align: center;
+}
 .jc-open{font-size:12px;letter-spacing:.18em;text-transform:uppercase}
 .jc:hover .jc-disc,.jc:focus-visible .jc-disc{transform:perspective(600px) rotateY(-14deg) rotate(-8deg) scale(1.04);box-shadow:0 16px 30px rgba(17,17,17,.18);background:#DCDCDC}
 .post-head{display:flex;gap:18px;align-items:center}
