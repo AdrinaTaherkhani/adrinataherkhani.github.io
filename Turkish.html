@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adrina Taherkhani | Web Geliştirici ve Dijital Tasarımcı</title>
+<meta name="description" content="Adrina Taherkhani’nin gazete tarzı kişisel web sitesi: hakkımda, projeler, galeri, blog ve iletişim. Akdeniz Üniversitesi Bilgisayar Programcılığı öğrencisi.">
+<meta name="author" content="Adrina Taherkhani">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="alternate" hreflang="tr" href="index.html">
+<link rel="alternate" hreflang="en" href="en/index.html">
+<link rel="alternate" hreflang="x-default" href="index.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ADRINA">
+<meta property="og:title" content="Adrina Taherkhani | Web Geliştirici ve Dijital Tasarımcı">
+<meta property="og:description" content="Adrina Taherkhani’nin gazete tarzı kişisel web sitesi: hakkımda, projeler, galeri, blog ve iletişim. Akdeniz Üniversitesi Bilgisayar Programcılığı öğrencisi.">
+<meta property="og:image" content="img/og.jpg">
+<meta property="og:locale" content="tr_TR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.png">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Person", "name": "Adrina Taherkhani", "jobTitle": "Web Geliştirici ve Dijital Tasarımcı", "email": "mailto:adrinataherkhani2008@gmail.com", "address": {"@type": "PostalAddress", "addressLocality": "Antalya", "addressCountry": "TR"}, "alumniOf": {"@type": "EducationalOrganization", "name": "Okyanus Koleji"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Akdeniz University"}, "knowsLanguage": ["fa", "tr", "en", "de"], "knowsAbout": ["HTML5", "CSS3", "JavaScript", "Python", "SQL", "Figma", "Adobe Photoshop", "TouchDesigner", "Editorial design", "Photography"], "sameAs": ["https://github.com/AdrinaTaherkhani", "https://www.instagram.com/adriixvva/"]}, {"@context": "https://schema.org", "@type": "WebPage", "name": "Adrina Taherkhani | Web Geliştirici ve Dijital Tasarımcı", "description": "Adrina Taherkhani’nin gazete tarzı kişisel web sitesi: hakkımda, projeler, galeri, blog ve iletişim. Akdeniz Üniversitesi Bilgisayar Programcılığı öğrencisi.", "inLanguage": "tr", "isPartOf": {"@type": "WebSite", "name": "ADRINA"}}]</script>
+<link rel="stylesheet" href="css/site.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&amp;display=swap" rel="stylesheet">
+<style>
+/*
+VOICE  a quiet black-and-white broadsheet, a little vintage
+IDEA   a two-page newspaper spread you can lean into, part by part
+PICTURE the spread itself, every section zooms in when tapped
+COLOUR ink #111 on white paper only
+TYPE   Bodoni Moda for heads, Newsreader for text
+LAYOUT the spread scales to fit the screen; on a phone the pages come one at a time
+*/
+html,body{margin:0;height:100%;background:#E9E9E9;overflow:hidden}
+body{font-family:'Bodoni Moda',Georgia,serif;-webkit-tap-highlight-color:transparent}
+#vp{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 18px 60px rgba(17,17,17,.18)}
+#pager{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;gap:6px;z-index:50;background:#111;padding:6px;border-radius:2px}
+#pager button{width:44px;height:36px;color:#fff;font:500 13px 'Bodoni Moda',serif;letter-spacing:.1em;opacity:.55}
+#pager button.on{opacity:1;text-decoration:underline;text-underline-offset:4px}
+body.narrow #pager{display:flex}
+body.zoomed #pager{display:none}
+.narrow .jcirc{transform:scale(.72);transform-origin:0 0;left:22px!important;top:40px!important}
+.narrow .jtitle{left:40px!important;top:830px!important;width:714px!important}
+.narrow .jtitle h2{font-size:38px!important}
+button:focus-visible,a:focus-visible{outline:2px solid #111;outline-offset:3px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+
+
+
+a{color:#111111;text-decoration:none}a:hover{color:#111111}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.ph{background:repeating-linear-gradient(135deg,#ECECEC 0 6px,#E2E2E2 6px 12px)}
+/* opening: the sheet drops onto the table and settles like paper; page 2 unfolds from the fold */
+@keyframes sheetIn{0%{opacity:0;transform:translateY(-30px) scale(1.04) rotate(-0.6deg);filter:blur(5px)}45%{opacity:1;filter:blur(0)}72%{transform:translateY(4px) scale(0.997) rotate(0.1deg)}100%{opacity:1;transform:none;filter:none}}
+@keyframes pageUnfold{0%{transform:perspective(2600px) rotateY(-78deg);filter:brightness(.82)}100%{transform:perspective(2600px) rotateY(0deg);filter:none}}
+@keyframes pageSettle{0%{transform:translateX(18px)}100%{transform:none}}
+.sheetin{animation:sheetIn 1.3s cubic-bezier(.22,.8,.3,1) both;transform-origin:50% 40%}
+.p2open{animation:pageUnfold 1.25s cubic-bezier(.3,.7,.2,1) .25s both;transform-origin:0 50%}
+@keyframes pageUnfoldL{0%{transform:perspective(2600px) rotateY(78deg);filter:brightness(.82)}100%{transform:perspective(2600px) rotateY(0deg);filter:none}}
+.p1open{animation:pageUnfoldL 1.25s cubic-bezier(.3,.7,.2,1) .25s both;transform-origin:100% 50%}
+
+/* projects: lift + image push on hover, cards rise in when the part is zoomed, pop-up flips up */
+.pc{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.pc:hover{transform:translateY(-7px)}
+.pc img{transition:transform .8s cubic-bezier(.2,.8,.2,1),filter .5s}
+.pc:hover img{transform:scale(1.09);filter:contrast(1.08)}
+.pc .ul{display:inline-block;background:linear-gradient(#111111,#111111) 0 100%/0 1px no-repeat;transition:background-size .45s}
+.pc:hover .ul{background-size:100% 1px}
+@keyframes pRise{0%{opacity:0;transform:perspective(900px) translateY(46px) rotateX(-38deg)}100%{opacity:1;transform:none}}
+.pin{animation:pRise .9s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes popFlip{0%{opacity:0;transform:perspective(1000px) translateY(40px) rotateX(-55deg)}100%{opacity:1;transform:none}}
+.popin{animation:popFlip .6s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 100%}
+@keyframes kb{0%{transform:scale(1.02)}100%{transform:scale(1.14) translate(-2%,-1.5%)}}
+.kb{animation:kb 9s ease-in-out infinite alternate}
+/* gallery: photos swing in like hinged plates and tilt toward you on hover */
+.gc{transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .45s;transform-origin:50% 100%}
+.gc:hover{transform:perspective(700px) translateY(-9px) translateZ(26px) rotateX(5deg) rotateY(-9deg);filter:drop-shadow(0 16px 14px rgba(17,17,17,.28));z-index:5}
+@keyframes gFlip{0%{opacity:0;transform:perspective(800px) translateY(30px) rotateY(75deg) rotateX(18deg)}100%{opacity:1;transform:none}}
+.gin{animation:gFlip 1s cubic-bezier(.2,.8,.2,1) backwards}
+.aboutin{animation:aboutIn .7s cubic-bezier(.22,.8,.3,1) both}
+@keyframes aboutIn{0%{transform:translateX(-120px);opacity:0}100%{transform:none;opacity:1}}
+.aboutrow{animation:aboutIn .8s cubic-bezier(.22,.8,.3,1) .12s both}
+.dropt::first-letter{float:left;font-size:3em;line-height:0.8;padding:6px 10px 0 0}
+
+.popin{left:215px!important;bottom:28px!important;width:560px!important;display:grid!important;grid-template-columns:210px minmax(0,1fr);column-gap:18px;row-gap:7px!important;align-items:start}
+.popin>:nth-child(1),.popin>:nth-child(2){grid-column:1/-1}
+.popin>:nth-child(3){grid-column:1;grid-row:3/span 5;height:100%!important;min-height:230px}
+.popin>:nth-child(n+4){grid-column:2}
+
+#secnav{position:fixed;left:0;right:0;bottom:0;height:46px;display:flex;justify-content:center;align-items:center;z-index:60;pointer-events:none}
+#secnav ul{pointer-events:auto;display:flex;gap:2px;margin:0;padding:5px;list-style:none;background:#111;box-shadow:0 8px 24px rgba(17,17,17,.25)}
+#secnav a{display:block;padding:8px 14px;color:#fff;font:500 11px/1 'Bodoni Moda',serif;letter-spacing:.18em;text-transform:uppercase}
+#secnav a:hover,#secnav a:focus-visible{background:#fff;color:#111;outline:none}
+#secnav a[aria-current]{text-decoration:underline;text-underline-offset:4px}
+body.spread #ed{display:none}
+body.edmode #vp,body.edmode #secnav{display:none}
+body.edmode{overflow:auto;height:auto;background:#fff}
+body.edmode html{overflow:auto}
+em,cite{font-style:normal}</style>
+</head>
+<body class="spread">
+<template id="tpl"><div id="sheet" class="{{rootCls}}" style="width:{{stageW}}px;height:1123px;position:relative;overflow:hidden;background:#FFFFFF">
+<div class="sheetin" style="position:absolute;left:0;top:0;width:1588px;height:1123px">
+
+<div style="position:absolute;left:0;top:0;width:1588px;height:1123px;display:flex;transform-origin:0 0;transform:{{sheetT}};transition:transform 650ms cubic-bezier(.65,0,.35,1)">
+<div class="p1open" style="width:794px;height:1123px;box-sizing:border-box;background:#FFFFFF;color:#111111;display:flex;font-family:'Bodoni Moda',serif;position:relative;overflow:hidden">
+
+<!-- ABOUT: full-height column -->
+<div onClick="{{zAbout}}" role="button" aria-label="Zoom into About" style="cursor:zoom-in;width:196px;flex:none;height:1123px;box-sizing:border-box;background:#F3F3F3;border-right:1px solid #111111;padding:30px 18px 24px;display:flex;flex-direction:column;gap:13px;color:#111111">
+  <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-family:'Bodoni Moda',serif;font-size:11px;letter-spacing:0.13em;text-transform:uppercase">
+    <span style="font-weight:500;white-space:nowrap">§ {{L_about}}</span><span style="white-space:nowrap">{{L_col}}</span>
+  </div>
+  <div style="height:1px;background:#111111"></div>
+  <div style="width:142px;height:184px;align-self:center;overflow:hidden;flex:none"><img src="img/portrait.jpg" alt="Adrina Taherkhani" style="display:block;width:100%;height:100%;object-fit:cover"></div>
+  <div style="font-family:'Bodoni Moda',serif;font-size:10px;font-style:normal;color:#555555;text-align:center;margin-top:-5px">{{L_portrait}}</div>
+  <p style="margin:0;font-size:13px;line-height:1.42;font-style:normal">{{L_intro}}</p>
+
+  <div style="height:1px;background:#BDBDBD"></div>
+  <div style="display:flex;flex-direction:column;gap:3px">
+    <div style="font-family:'Bodoni Moda',serif;font-size:10.5px;letter-spacing:0.2em;text-transform:uppercase;font-weight:500">{{L_edu}}</div>
+    <div style="font-family:'Bodoni Moda',serif;font-size:14px;line-height:1.25">{{L_uni}}</div>
+    <div style="font-size:12px;line-height:1.35">{{L_deg}}</div>
+    <div style="font-size:11px;color:#555555">{{L_yrs}}</div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:5px">
+    <div style="font-family:'Bodoni Moda',serif;font-size:10.5px;letter-spacing:0.2em;text-transform:uppercase;font-weight:500">{{L_skills}}</div>
+    <div style="display:flex;justify-content:space-between;font-size:13px"><span>{{L_s1}}</span><span style="font-size:11.5px">70%</span></div>
+    <div style="height:1px;background:#111111;width:70%"></div>
+    <div style="display:flex;justify-content:space-between;font-size:13px"><span>{{L_s2}}</span><span style="font-size:11.5px">90%</span></div>
+    <div style="height:1px;background:#111111;width:90%"></div>
+    <div style="display:flex;justify-content:space-between;font-size:13px"><span>{{L_s3}}</span><span style="font-size:11.5px">90%</span></div>
+    <div style="height:1px;background:#111111;width:90%"></div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:4px">
+    <div style="font-family:'Bodoni Moda',serif;font-size:10.5px;letter-spacing:0.2em;text-transform:uppercase;font-weight:500">{{L_ints}}</div>
+    <div style="font-size:13.5px;line-height:1.35;font-style:normal">{{L_prim}}</div>
+    <div style="font-size:11.5px;line-height:1.45;color:#333333">{{L_oth}}</div>
+  </div>
+
+  <div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden">
+    <div style="writing-mode:vertical-rl;transform:rotate(180deg);font-family:'Bodoni Moda',serif;font-size:11px;line-height:1.3;letter-spacing:0.05em;color:#A6A6A6">Adrina Taherkhani</div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:7px">
+    <div style="height:1px;background:#111111"></div>
+    <span style="font-family:'Bodoni Moda',serif;font-style:normal;font-size:15px;line-height:1.2">{{L_drag}}</span>
+    <div style="font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:0.16em;text-transform:uppercase;color:#555555">{{L_drag2}}</div>
+  </div>
+</div>
+
+<!-- MAIN AREA -->
+<div style="flex:1;min-width:0;height:1123px;box-sizing:border-box;padding:22px 28px 20px;display:flex;flex-direction:column">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:0.16em;text-transform:uppercase;padding-bottom:8px">
+    <span style="width:150px">{{L_vol}}</span>
+    <img src="img/logo.png" alt="XVA" style="height:22px;width:auto;display:block">
+    <span style="width:150px;text-align:right"><button onClick="{{toEN}}" style="font-size:9px;letter-spacing:0.16em;font-weight:{{enW}};text-decoration:{{enU}}">EN</button> / <button onClick="{{toTR}}" style="font-size:9px;letter-spacing:0.16em;font-weight:{{trW}};text-decoration:{{trU}}">TR</button></span>
+  </div>
+  <div style="height:2px;background:#111111"></div>
+  <div style="height:1px;background:#111111;margin-top:2px"></div>
+
+  <h1 style="pointer-events:none;margin:6px 0 0;font-family:'Bodoni Moda',serif;font-weight:500;font-size:140px;line-height:0.92;letter-spacing:-0.03em;text-align:center">ADRINA</h1>
+
+  <div style="height:1px;background:#111111;margin-top:4px"></div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;font-size:12.5px">
+    <span style="font-style:normal">{{L_tagline}}</span>
+    <span style="font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:0.16em;text-transform:uppercase">2026</span>
+  </div>
+  <div style="height:1px;background:#111111"></div>
+
+  <!-- FEATURE -->
+  <div onClick="{{zFeature}}" style="cursor:zoom-in;position:relative;flex:1;min-height:0;color:#111111">
+    <div style="position:absolute;left:0;right:0;top:12px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center">
+      <h2 style="margin:0;font-family:'Bodoni Moda',serif;font-style:normal;font-weight:400;font-size:28px;line-height:1.1">{{L_ftitle}}</h2>
+      <p style="margin:0;font-size:12.5px;font-style:normal;color:#333333">{{L_fopen}}</p>
+    </div>
+
+    <img src="img/shoe.jpg" alt="Black patent stiletto pump, side view" style="position:absolute;left:88px;top:96px;width:431px;height:331px;mix-blend-mode:multiply">
+    <div aria-hidden="true" style="position:absolute;left:0;right:0;top:423px;height:1px;background:#BDBDBD"></div>
+    <div aria-hidden="true" style="position:absolute;left:88px;top:424px;width:431px;height:48px;overflow:hidden;opacity:0.13;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)">
+      <img src="img/shoe.jpg" alt="" style="position:absolute;left:0;top:-5px;width:431px;height:331px;transform:scaleY(-1);transform-origin:top;mix-blend-mode:multiply">
+    </div>
+
+    <!-- story: every word is placed by the layout, so none can be cut off -->
+    <div style="position:absolute;left:0;top:88px;font-family:'Bodoni Moda',serif;font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:#888888">{{L_mag}}</div>
+    <div onMouseLeave="{{magOff}}" style="position:absolute;left:0;top:103px;width:542px;height:330px;font-family:'Bodoni Moda',serif;font-size:{{sFs}}px;color:#111111">
+      <span aria-hidden="true" style="position:absolute;left:0;top:{{dcTop}}px;font-family:'Bodoni Moda',serif;font-size:{{dcFs}}px;line-height:1">C</span>
+      <sc-for list="{{sw}}" as="w" hint-placeholder-count="96"><span onMouseEnter="{{w.on}}" style="position:absolute;left:{{w.x}}px;top:{{w.y}}px;white-space:nowrap;line-height:1;transform:{{w.t}};color:{{w.c}};transform-origin:50% 75%;transition:transform 180ms ease-out,color 180ms;z-index:{{w.z}}">{{w.s}}</span></sc-for>
+    </div>
+
+    <!-- featured quotation -->
+    <div style="position:absolute;left:0;right:0;top:429px;text-align:center;font-family:'Bodoni Moda',serif;font-style:normal;font-size:11.5px;line-height:1.3">{{L_fquote}} <span style="font-family:'Bodoni Moda',serif;font-style:normal;font-size:8.5px;letter-spacing:0.16em;text-transform:uppercase">{{L_fby}}</span></div>
+
+    <a href="cv.pdf" download="Adrina_Taherkhani_CV.pdf" onClick="{{cvClick}}" aria-label="{{L_cv}} (PDF)" style="position: absolute; left: 271px; top: 472px; transform: translateX(-50%); height: 54px; box-sizing: border-box; padding: 0 26px; display: flex; align-items: center; justify-content: center; gap: 14px; background: #111111; color: #FFFFFF; white-space: nowrap; width: 290px">
+      <span style="font-family:'Bodoni Moda',serif;font-style:normal;font-size:22px;letter-spacing:0.02em">{{L_cv}}</span>
+    </a>
+  </div>
+
+  <!-- SELECTED WORKS -->
+  <div style="display:flex;align-items:center;gap:10px;padding-bottom:10px">
+    <span style="font-family:'Bodoni Moda',serif;font-size:11.5px;letter-spacing:0.22em;text-transform:uppercase;font-weight:600;color:#111111">{{L_works}}</span>
+    <span style="flex:1;height:2px;border-top:1px solid #111111;border-bottom:1px solid #111111"></span>
+    <button onClick="{{zProjects}}" style="font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;cursor:zoom-in">{{L_three}}</button>
+  </div>
+  <div onClick="{{zProjects}}" style="display:flex;gap:16px;align-items:flex-start;cursor:zoom-in">
+    <button onClick="{{p1}}" class="pc {{projCls}}" aria-label="Project 01" style="animation-delay:.05s;width:250px;color:#111111;display:flex;flex-direction:column;gap:5px">
+      <div style="height:132px;box-sizing:border-box;background:#111111;box-shadow:0 0 0 1px #111111;overflow:hidden"><img src="img/project1.jpg" alt="Reference image 1" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center 40%"></div>
+      <div style="display:flex;gap:8px;align-items:baseline"><span style="font-family:'Bodoni Moda',serif;font-size:20px">01</span><span style="font-family:'Bodoni Moda',serif;font-size:18px;line-height:1.1">{{P0_t}}</span></div>
+      <div style="font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:#555555">{{P0_c}}</div>
+      <div style="font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:0.12em;text-transform:uppercase"><span class="ul">{{L_details}}</span></div>
+    </button>
+    <div style="width:1px;align-self:stretch;background:#BDBDBD"></div>
+    <button onClick="{{p2}}" class="pc {{projCls}}" aria-label="Project 02" style="animation-delay:.2s;width:130px;margin-top:26px;color:#111111;display:flex;flex-direction:column;gap:5px">
+      <div style="height:150px;box-sizing:border-box;background:#111111;box-shadow:0 0 0 1px #111111;overflow:hidden"><img src="img/project2.jpg" alt="Reference image 2" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center"></div>
+      <div style="display:flex;gap:6px;align-items:baseline"><span style="font-family:'Bodoni Moda',serif;font-size:16px">02</span><span style="font-family:'Bodoni Moda',serif;font-size:14.5px;line-height:1.1">{{P1_t}}</span></div>
+      <div style="font-family:'Bodoni Moda',serif;font-size:8.5px;letter-spacing:0.1em;text-transform:uppercase;line-height:1.4;color:#555555">{{P1_c}}</div>
+      <div style="font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:0.12em;text-transform:uppercase"><span class="ul">{{L_details}}</span></div>
+    </button>
+    <button onClick="{{p3}}" class="pc {{projCls}}" aria-label="Project 03" style="animation-delay:.35s;flex:1;color:#111111;display:flex;flex-direction:column;gap:5px">
+      <div style="height:96px;box-sizing:border-box;background:#111111;box-shadow:0 0 0 1px #111111;overflow:hidden"><img src="img/project3.jpg" alt="Reference image 3" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center"></div>
+      <div style="display:flex;gap:6px;align-items:baseline"><span style="font-family:'Bodoni Moda',serif;font-size:16px">03</span><span style="font-family:'Bodoni Moda',serif;font-size:14.5px;line-height:1.1">{{P2_t}}</span></div>
+      <div style="font-family:'Bodoni Moda',serif;font-size:8.5px;letter-spacing:0.1em;text-transform:uppercase;line-height:1.4;color:#555555">{{P2_c}}</div>
+      <div style="font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:0.12em;text-transform:uppercase"><span class="ul">{{L_details}}</span></div>
+    </button>
+  </div>
+
+  <div style="height:1px;background:#111111;margin-top:auto"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:0.16em;text-transform:uppercase">
+    <span style="flex:1"></span><span style="font-family:'Bodoni Moda',serif;font-size:14px;letter-spacing:0">1</span><span style="flex:1;text-align:right"><button onClick="{{goP2}}" style="font:inherit;letter-spacing:inherit;text-transform:inherit">{{L_cont}}</button></span>
+  </div>
+</div>
+
+<!-- Project pop-up -->
+<sc-if value="{{showProj}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0">
+  <div onClick="{{closeProj}}" style="position:absolute;inset:0;background:rgba(255,255,255,0.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)"></div>
+  <div class="popin" role="dialog" aria-label="Project details" style="position:absolute;left:{{projLeft}}px;bottom:150px;width:320px;background:#FFFFFF;box-shadow:0 0 0 1px #111111,0 14px 34px rgba(17,17,17,0.18);padding:16px 18px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:0.18em;text-transform:uppercase">
+      <span style="font-weight:500">{{L_proj}} {{projNum}}</span>
+      <button onClick="{{closeProj}}" style="font-size:9px;letter-spacing:0.18em;text-transform:uppercase">{{L_close}}</button>
+    </div>
+    <div style="height:1px;background:#111111"></div>
+    <div style="height:150px;background:#111111;box-shadow:0 0 0 1px #111111;overflow:hidden"><img class="kb" src="{{projImg}}" alt="Reference image" style="display:block;width:100%;height:100%;object-fit:cover"></div>
+    <div style="font-family:'Bodoni Moda',serif;font-size:20px;line-height:1.1">{{PP_t}}</div>
+    <div style="font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:0.14em;text-transform:uppercase;color:#555555">{{PP_c}}</div>
+    <div style="font-family:'Bodoni Moda',serif;font-size:11.5px;line-height:1.5;color:#333333">{{PP_d}}</div>
+    <div style="height:1px;background:#BDBDBD"></div>
+    <div style="display:grid;grid-template-columns:62px 1fr;row-gap:3px;font-size:11px;line-height:1.35">
+      <span style="font-size:8.5px;letter-spacing:0.14em;text-transform:uppercase;color:#555555;padding-top:2px">{{L_tools}}</span><span>{{PP_tools}}</span>
+      <span style="font-size:8.5px;letter-spacing:0.14em;text-transform:uppercase;color:#555555;padding-top:2px">{{L_year}}</span><span>{{PP_y}}</span>
+      <span style="font-size:8.5px;letter-spacing:0.14em;text-transform:uppercase;color:#555555;padding-top:2px">{{PP_sl}}</span><span>{{PP_s}}</span>
+    </div>
+  </div>
+</div>
+</sc-if>
+</div>
+<div class="p2open" style="width:794px;height:1123px;box-sizing:border-box;background:#FFFFFF;color:#111111;font-family:'Bodoni Moda',serif;padding:22px 28px 20px;display:flex;flex-direction:column;position:relative;overflow:hidden">
+
+  <!-- running head -->
+  <div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:6px">
+    <a href="#" style="font-family:'Bodoni Moda',serif;font-weight:500;font-size:30px;letter-spacing:-0.02em;color:#111111">ADRINA</a>
+    <span style="font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:0.16em;text-transform:uppercase"><button onClick="{{toEN}}" style="font-size:9px;letter-spacing:0.16em;font-weight:{{enW}};text-decoration:{{enU}}">EN</button> / <button onClick="{{toTR}}" style="font-size:9px;letter-spacing:0.16em;font-weight:{{trW}};text-decoration:{{trU}}">TR</button> · <button onClick="{{toggleSound}}" aria-pressed="{{soundOn}}" style="font-size:9px;letter-spacing:0.16em;text-transform:uppercase">{{soundLbl}}</button></span>
+  </div>
+  <div style="height:2px;background:#111111"></div>
+  <div style="height:1px;background:#111111;margin-top:2px"></div>
+
+  <!-- GALLERY -->
+  <div style="display:flex;align-items:center;gap:10px;padding:12px 0 10px">
+    <span style="font-family:'Bodoni Moda',serif;font-size:11.5px;letter-spacing:0.22em;text-transform:uppercase;font-weight:600;color:#111111">{{L_gal}}</span>
+    <span style="flex:1;height:2px;border-top:1px solid #111111;border-bottom:1px solid #111111"></span>
+    <span onClick="{{zGallery}}" style="cursor:zoom-in;font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:0.12em;text-transform:uppercase">{{L_galhint}}</span>
+  </div>
+  <div onClick="{{zGallery}}" style="position:relative;height:262px;flex:none;cursor:zoom-in">
+    <button onClick="{{open1}}" class="gc {{galCls}}" aria-label="Enlarge photograph 1" style="animation-delay:.05s;position: absolute; left: 0; top: 0; width: 218px; text-align: left; height: 215px">
+      <span style="display:block;height:186px;overflow:hidden;background:#111111;box-shadow:0 0 0 1px #111111"><img src="img/gallery1.jpg" alt="Photograph 1" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center 30%"></span>
+      <span style="display:block;margin-top:6px;font-style:normal;font-size:11px;line-height:1.35">“{{q1_t}}”</span><span style="display:block;margin-top:3px;font-size:8px;letter-spacing:0.12em;text-transform:uppercase;color:#555555;line-height:1.35">{{q1_by}}</span>
+    </button>
+    <button onClick="{{open2}}" class="gc {{galCls}}" aria-label="Enlarge photograph 2" style="animation-delay:.18s;position: absolute; left: 238px; top: 37px; width: 168px; text-align: left">
+      <span style="display:block;height:120px;overflow:hidden;background:#111111;box-shadow:0 0 0 1px #111111"><img src="img/gallery2.jpg" alt="Photograph 2" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center"></span>
+      <span style="display:block;margin-top:6px;font-style:normal;font-size:11px;line-height:1.35">“{{q2_t}}”</span><span style="display:block;margin-top:3px;font-size:8px;letter-spacing:0.12em;text-transform:uppercase;color:#555555;line-height:1.35">{{q2_by}}</span>
+    </button>
+    <button onClick="{{open3}}" class="gc {{galCls}}" aria-label="Enlarge photograph 3" style="animation-delay:.31s;position:absolute;left:432px;top:0;width:112px;text-align:left">
+      <span style="display:block;height:158px;overflow:hidden;background:#111111;box-shadow:0 0 0 1px #111111"><img src="img/gallery3.jpg" alt="Photograph 3" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center"></span>
+      <span style="display:block;margin-top:6px;font-style:normal;font-size:11px;line-height:1.35">“{{q3_t}}”</span><span style="display:block;margin-top:3px;font-size:8px;letter-spacing:0.12em;text-transform:uppercase;color:#555555;line-height:1.35">{{q3_by}}</span>
+    </button>
+    <button onClick="{{open4}}" class="gc {{galCls}}" aria-label="Enlarge photograph 4" style="animation-delay:.44s;position:absolute;left:562px;top:24px;width:176px;text-align:left">
+      <span style="display:block;height:148px;overflow:hidden;background:#111111;box-shadow:0 0 0 1px #111111"><img src="img/gallery4.jpg" alt="Photograph 4" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center"></span>
+      <span style="display:block;margin-top:6px;font-style:normal;font-size:11px;line-height:1.35">“{{q4_t}}”</span><span style="display:block;margin-top:3px;font-size:8px;letter-spacing:0.12em;text-transform:uppercase;color:#555555;line-height:1.35">{{q4_by}}</span>
+    </button>
+
+  </div>
+  <div style="height:1px;background:#111111;margin-top:8px"></div><div style="flex:1;min-height:0;display:flex">
+
+    <!-- JOURNAL -->
+    <div onClick="{{zBlog}}" style="cursor:zoom-in;width: 334px; box-sizing: border-box; padding: 12px 18px 0 0; display: flex; flex-direction: column">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:4px">
+        <span style="font-family:'Bodoni Moda',serif;font-size:11.5px;letter-spacing:0.22em;text-transform:uppercase;font-weight:600;color:#111111">{{L_jour}}</span>
+        <span style="font-family:'Bodoni Moda',serif;font-style:normal;font-size:14px">{{L_jsub}}</span>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:space-around">
+        <sc-for list="{{circles}}" as="c" hint-placeholder-count="3">
+          <div style="display:flex;align-items:center;gap:14px">
+            <div style="position:relative;width:196px;height:196px;flex:none">
+              <span aria-hidden="true" style="position:absolute;left:94px;top:-9px;width:8px;height:8px;border-radius:50%;background:#111111"></span>
+              <button onClick="{{c.open}}" aria-label="{{c.title}}" style="position:absolute;inset:0;border-radius:50%;background:#EEEEEE;overflow:hidden">
+                <span style="position:absolute;left:50%;top:50%;width:132px;transform:translate(-50%,-50%);text-align:center;font-family:'Bodoni Moda',serif;font-style:normal;font-size:17px;line-height:1.15">{{c.title}}</span>
+              </button>
+            </div>
+            <button onClick="{{c.open}}" style="text-align:left;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;font-weight:500">{{L_open}}</button>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <!-- CONTACT -->
+    <div onClick="{{zContact}}" role="button" aria-label="Zoom into Contact" style="cursor:zoom-in;flex:1;position:relative;color:#111111;display:block;overflow:hidden">
+      <div style="position:absolute;left:22px;top:14px;right:0;display:flex;justify-content:space-between;align-items:baseline">
+        <span style="font-family:'Bodoni Moda',serif;font-size:11.5px;letter-spacing:0.22em;text-transform:uppercase;font-weight:600;color:#111111">{{L_contact}}</span>
+        <span style="font-family:'Bodoni Moda',serif;font-style:normal;font-size:14px">{{L_corr}}</span>
+      </div>
+      <span aria-hidden="true" style="position: absolute; left: 7px; top: 65px; font-family: 'Bodoni Moda',serif; font-weight: 400; font-size: 640px; line-height: 0.86; letter-spacing: -0.04em; color: #111111; width: 413px; height: 591px">C</span>
+      <div style="position:absolute;left:154px;top:234px;width:278px;display:flex;flex-direction:column;gap:12px">
+        <span style="font-family: 'Bodoni Moda',serif; font-style: normal; font-size: 26px; line-height: 1.05; width: 220px">{{L_chead}}</span>
+        <div style="height:1px;background:#111111"></div>
+        <div style="display:grid;grid-template-columns:70px 1fr;row-gap:9px;column-gap:4px;font-size:11.5px;line-height:1.35">
+          <span style="font-size:8.5px;letter-spacing:0.16em;text-transform:uppercase;color:#555555;padding-top:2px">{{L_mail}}</span><a href="mailto:adrinataherkhani2008@gmail.com" style="white-space:nowrap;font-size:9.4px">adrinataherkhani2008@gmail.com</a>
+          <span style="font-size:8.5px;letter-spacing:0.16em;text-transform:uppercase;color:#555555;padding-top:2px">GitHub</span><a href="https://github.com/AdrinaTaherkhani" target="_blank" rel="noopener">AdrinaTaherkhani</a>
+          <span style="font-size:8.5px;letter-spacing:0.16em;text-transform:uppercase;color:#555555;padding-top:2px">Instagram</span><a href="https://www.instagram.com/adriixvva/" target="_blank" rel="noopener">@adriixvva</a>
+        </div>
+        <div style="height:1px;background:#111111"></div>
+        <a href="{{contactHref}}" aria-label="{{L_cta}}" style="align-self:flex-start;font-family:'Bodoni Moda',serif;font-style:normal;font-size:16px;color:#111111;border-bottom:1px solid #111111;padding-bottom:2px">{{L_cta}}</a>
+      </div>
+      <div style="position:absolute;left:22px;right:0;bottom:0;display:flex;justify-content:flex-end">
+        <span style="font-family:'Bodoni Moda',serif;font-size:14px">2</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- GALLERY: photo in front, page blurred, photos turn like a wheel -->
+  <sc-if value="{{showPhoto}}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;z-index:20">
+      <div onClick="{{close}}" style="position:absolute;inset:0;background:rgba(255,255,255,0.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)"></div>
+      <div onMouseMove="{{tiltMove}}" onMouseLeave="{{tiltEnd}}" style="position:absolute;left:0;right:0;top:170px;height:430px;perspective:1000px">
+        <sc-for list="{{cards}}" as="p" hint-placeholder-count="4">
+          <div style="position:absolute;left:50%;top:0;width:420px;height:430px;margin-left:-210px;transform:{{p.t}};opacity:{{p.o}};z-index:{{p.z}};transition:transform 650ms cubic-bezier(.65,0,.35,1),opacity 650ms">
+            <div style="width:100%;height:100%;box-shadow:0 30px 60px rgba(17,17,17,0.24);background:#111111;overflow:hidden"><img src="{{p.img}}" alt="Photograph {{p.n}}" style="display:block;width:100%;height:100%;object-fit:cover"></div><div style="position:absolute;left:6%;right:6%;bottom:-38px;height:30px;background:radial-gradient(ellipse at center,rgba(17,17,17,0.32),rgba(17,17,17,0) 70%);filter:blur(5px)"></div>
+          </div>
+        </sc-for>
+      </div>
+      <p style="position:absolute;left:40px;right:40px;top:618px;margin:0;text-align:center;font-family:'Bodoni Moda',serif;font-style:normal;font-size:28px">“{{qc_t}}”</p><div style="position:absolute;left:40px;right:40px;top:662px;text-align:center;font-family:'Bodoni Moda',serif;font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:#444444">{{qc_by}}</div>
+      <div style="position:absolute;left:0;right:0;top:690px;display:flex;justify-content:center;align-items:center;gap:36px;font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:0.18em;text-transform:uppercase">
+        <button onClick="{{prev}}" style="font-family:'Bodoni Moda',serif;font-size:28px">‹</button>
+        <span>{{L_plate}} {{photoNum}} {{L_of}}</span>
+        <button onClick="{{next}}" style="font-family:'Bodoni Moda',serif;font-size:28px">›</button>
+      </div>
+      <button onClick="{{close}}" style="position:absolute;right:28px;top:70px;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;font-weight:500">{{L_close}}</button>
+    </div>
+  </sc-if>
+
+</div>
+  <!-- newsprint: a faint paper grain over the whole sheet (black & white only) -->
+  <div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;opacity:0.07;mix-blend-mode:multiply;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E&quot;)"></div>
+  <!-- the fold: one quiet line where the two halves meet -->
+  <div aria-hidden="true" style="position:absolute;left:774px;top:0;width:40px;height:1123px;pointer-events:none;background:linear-gradient(90deg,rgba(17,17,17,0) 0,rgba(17,17,17,0.05) 50%,rgba(17,17,17,0) 100%)"></div>
+  <div aria-hidden="true" style="position:absolute;left:794px;top:0;width:1px;height:1123px;pointer-events:none;background:#9E9E9E"></div>
+ </div>
+
+</div>
+
+ <sc-if value="{{isZoomed}}" hint-placeholder-val="{{ false }}">
+  <sc-if value="{{fullHref}}"><a href="{{fullHref}}" style="position:absolute;right:22px;top:62px;z-index:40;background:#FFFFFF;color:#111111;box-shadow:0 0 0 1px #111111;padding:10px 16px;font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:0.18em;text-transform:uppercase">{{fullLbl}}</a></sc-if>
+  <button onClick="{{zOut}}" style="position:absolute;right:22px;top:20px;background:#111111;color:#FFFFFF;padding:10px 16px;font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;z-index:40">{{L_back}}</button>
+ </sc-if>
+
+ <!-- JOURNAL: one large circle; its text sits in four invisible quarters; the circle stays still while the text turns -->
+ <sc-if value="{{showCircle}}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0;z-index:30">
+    <div onClick="{{closeCircle}}" style="position:absolute;inset:0;background:rgba(255,255,255,0.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)"></div>
+    <div class="jcirc" style="position:absolute;left:50px;top:41px;width:1040px;height:1040px">
+      <button onClick="{{bigTurn}}" aria-label="Turn the text" style="position:absolute;inset:0;border-radius:50%;background:transparent;cursor:pointer">
+        <span style="position:absolute;inset:0;transform:{{bigRot}};transition:transform 650ms cubic-bezier(.65,0,.35,1);font-family:'Bodoni Moda',serif;font-size:{{jFs}}px;color:#111111">
+          <span aria-hidden="true" style="position:absolute;left:{{jcX}}px;top:{{jcY}}px;width:{{jcS}}px;height:{{jcS}}px;background:#111111;color:#FFFFFF;font-family:'Bodoni Moda',serif;font-weight:700;font-size:{{jcF}}px;line-height:{{jcS}}px;text-align:center">{{jcL}}</span>
+          <sc-for list="{{jw}}" as="q" hint-placeholder-count="180"><span style="position:absolute;left:{{q.x}}px;top:{{q.y}}px;white-space:nowrap;line-height:1;transform-origin:{{q.ox}}px {{q.oy}}px;transform:{{q.r}}">{{q.s}}</span></sc-for>
+        </span>
+      </button>
+      <span aria-hidden="true" style="position:absolute;left:484px;top:484px;width:72px;height:72px;border-radius:50%;background:#111111;pointer-events:none"></span>
+      <svg aria-hidden="true" width="46" height="150" viewBox="0 0 46 150" style="position:absolute;left:-6px;top:120px;pointer-events:none"><path d="M36 146 C8 120 6 62 30 14" fill="none" stroke="#111111" stroke-width="2"/><path d="M20 24 L30 10 L38 26" fill="none" stroke="#111111" stroke-width="2"/></svg>
+    </div>
+    <div class="jtitle" style="position:absolute;left:1150px;top:300px;width:390px">
+      <h2 class="dropt" style="margin:0;font-family:'Bodoni Moda',serif;font-weight:400;font-size:46px;line-height:1.08">{{bigTitle}}</h2>
+      <div style="margin-top:34px;font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;color:#555555">{{L_jtap}}</div>
+    </div>
+    <button onClick="{{closeCircle}}" style="position:absolute;right:34px;top:30px;font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;font-weight:500;z-index:5">{{L_close}}</button>
+  </div>
+ </sc-if>
+
+ <!-- ABOUT: tapping the column opens a wider, larger version of it; the portrait stays the same -->
+ <sc-if value="{{showAbout}}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0;z-index:30">
+    <div onClick="{{zOut}}" style="position:absolute;inset:0;background:rgba(255,255,255,0.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)"></div>
+    <div class="aboutin" style="position:absolute;left:0;top:0;width:{{aboutW}}px;height:1123px;box-sizing:border-box;background:#F3F3F3;border-right:1px solid #111111;box-shadow:18px 0 50px rgba(17,17,17,0.12);padding:52px 56px 44px;display:flex;flex-direction:column;gap:22px;color:#111111;font-family:'Bodoni Moda',serif">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:15px;letter-spacing:0.2em;text-transform:uppercase"><span style="font-weight:500;white-space:nowrap">§ {{L_about}}</span><span style="white-space:nowrap">{{L_col}}</span></div>
+      <div style="height:2px;background:#111111"></div>
+      <div style="display:flex;gap:56px;align-items:flex-start">
+        <div class="aboutrow" style="width:200px;flex:none;display:flex;flex-direction:column;gap:14px;align-items:center">
+          <div style="width:142px;height:184px;overflow:hidden;flex:none"><img src="img/portrait.jpg" alt="Adrina Taherkhani" style="display:block;width:100%;height:100%;object-fit:cover"></div>
+          <div style="font-size:12px;font-style:normal;color:#555555;text-align:center">{{L_portrait}}</div>
+          <div style="height:1px;background:#BDBDBD;width:100%;margin-top:8px"></div>
+          <div style="width:100%;display:flex;flex-direction:column;gap:6px">
+            <div style="font-size:13px;letter-spacing:0.2em;text-transform:uppercase;font-weight:500">{{L_edu}}</div>
+            <div style="font-family:'Bodoni Moda',serif;font-size:21px;line-height:1.2">{{L_uni}}</div>
+            <div style="font-size:16px;line-height:1.35">{{L_deg}}</div>
+            <div style="font-size:14px;color:#555555">{{L_yrs}}</div>
+          </div>
+        </div>
+        <div class="aboutrow" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:26px">
+          <p style="margin:0;font-size:24px;line-height:1.42;font-style:normal">{{L_intro}}</p>
+          <div style="height:1px;background:#BDBDBD"></div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:13px;letter-spacing:0.2em;text-transform:uppercase;font-weight:500">{{L_skills}}</div>
+            <div style="display:flex;justify-content:space-between;font-size:19px"><span>{{L_s1}}</span><span style="font-size:15px">70%</span></div>
+            <div style="height:2px;background:#111111;width:70%"></div>
+            <div style="display:flex;justify-content:space-between;font-size:19px"><span>{{L_s2}}</span><span style="font-size:15px">90%</span></div>
+            <div style="height:2px;background:#111111;width:90%"></div>
+            <div style="display:flex;justify-content:space-between;font-size:19px"><span>{{L_s3}}</span><span style="font-size:15px">90%</span></div>
+            <div style="height:2px;background:#111111;width:90%"></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:13px;letter-spacing:0.2em;text-transform:uppercase;font-weight:500">{{L_ints}}</div>
+            <div style="font-size:21px;line-height:1.35;font-style:normal">{{L_prim}}</div>
+            <div style="font-size:17px;line-height:1.5;color:#333333">{{L_oth}}</div>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1"></div>
+      <nav aria-label="{{navLbl}}" style="border-top:2px solid #111111;padding-top:14px">
+        <div style="font-size:13px;letter-spacing:0.2em;text-transform:uppercase;font-weight:500;margin-bottom:10px">{{navLbl}}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 24px">
+          <sc-for list="{{navItems}}" as="n" hint-placeholder-count="6"><a href="{{n.href}}" style="font-family:'Bodoni Moda',serif;font-size:22px;line-height:1.3;border-bottom:1px solid #BDBDBD;padding:4px 0">{{n.label}} →</a></sc-for>
+        </div>
+      </nav>
+      <div style="font-family:'Bodoni Moda',serif;font-style:normal;font-size:44px;letter-spacing:0.04em;color:#A6A6A6">Adrina Taherkhani</div>
+    </div>
+  </div>
+ </sc-if>
+</div></template>
+<div id="ed">
+<a class="skip" href="#main">İçeriğe geç</a>
+<header class="mast">
+  <div class="mast-top"><span>Cilt I ✦ Sayı 01</span><a href="index.html" class="mast-logo" aria-label="ADRINA"><img src="img/logo.png" alt="XVA" width="66" height="24"></a><span class="mast-right"><a href="en/index.html" hreflang="en" lang="en">English</a><button type="button" class="snd" data-on="Ses açık" data-off="Ses kapalı"></button></span></div>
+  <div class="rule2"></div>
+  <a href="index.html" class="wordmark">ADRINA</a>
+  <div class="tagline"><em>Kendini keşfetmenin bitmeyen bir yolculuğu.</em><span>2026</span></div>
+  <nav class="sections" aria-label="Menü"><ul><li><a href="index.html" aria-current="page">Anasayfa</a></li><li><a href="hakkimda.html">Hakkımda</a></li><li><a href="projeler.html">Projeler</a></li><li><a href="blog.html">Blog</a></li><li><a href="galeri.html">Galeri</a></li><li><a href="iletisim.html">İletişim</a></li></ul></nav>
+</header>
+<main id="main" class="paper wrap ed">
+  <button type="button" class="tospread">Gazete görünümüne geç ↔</button>
+  <section class="ed-about" aria-labelledby="ed-a"><div class="kicker"><span>§ Hakkımda</span><i></i></div>
+    <div class="ed-ab"><img src="img/portrait.jpg" alt="Adrina Taherkhani" width="410" height="532"><div><h1 id="ed-a">Adrina Taherkhani</h1><p>Yeni şeyler öğrenmeyi seven bir web geliştiricisi ve dijital tasarımcıyım. Moda, fotoğrafçılık, sanat ve teknoloji her zaman ilgimi çekmiştir ve bunları bir araya getirmenin farklı yollarını keşfetmekten keyif alıyorum. Farklı fikirler denemeyi, bir şeylerin nasıl çalıştığını anlamayı ve alışılmışın biraz dışında hissettiren çalışmalar üretmeyi seviyorum.</p><a href="hakkimda.html" class="more">Hakkımda →</a></div></div></section>
+  <section class="feat" aria-labelledby="ft-h">
+  <h2 id="ft-h" class="ftitle">Kendine Özgü Bir İmza</h2><p class="fsub">Bazen kim olduğumuzu en iyi anlatan şey, en küçük ayrıntıdır.</p>
+  <p class="maghint">Büyütmek için imleci metnin üzerinde gezdirin</p>
+  <div class="mag"><img class="shoe" src="img/shoe.jpg" alt="Siyah rugan stiletto, yandan görünüm" width="598" height="460"><p class="dropcap">Christian Louboutin&#x27;in ikonik kırmızı tabanları, görünüşte küçük bir ayrıntının nasıl bir tasarımcının kimliğinin ayırt edici bir parçasına dönüşebileceğini gösteriyor. Estetik değerlerinin ötesinde, bireyselliğin ve insanların içgüdüsel olarak yaratıcısıyla ilişkilendirdiği bir şey üretmenin önemini temsil ediyorlar.</p><p>Tasarımda bana özellikle ilham veren şeylerden biri de bu. Bir çalışmayı profesyonel ve özenli bir şekilde ortaya koymanın önemli olduğuna inanıyorum, ancak tanınabilir bir kişisel kimlik oluşturmanın da aynı derecede değerli olduğunu düşünüyorum.</p><p>Yalnızca güzel görünen değil, aynı zamanda kendine özgü bir karakter taşıyan ve insanların gördükten uzun süre sonra bile akıllarında kalan çalışmalar üretmek istiyorum.</p></div>
+  <blockquote class="pull"><p>“Kırmızı tabanlarım kimliğimin bir parçası çünkü insanlar onları benimle, ayakkabılarımla ve çalışmalarım ile ilişkilendiriyor.”</p><footer><cite>Christian Louboutin</cite></footer></blockquote>
+</section>
+  <section aria-labelledby="ed-w"><div class="kicker"><span id="ed-w">Seçili Çalışmalar</span><i></i></div><ul class="ed-proj"><li><a href="projeler.html#project-1"><img src="img/project1.jpg" alt="Kendini Keşfetmenin Bitmeyen Yolculuğu" loading="lazy"><span class="num">01</span><strong>Kendini Keşfetmenin Bitmeyen Yolculuğu</strong><em>Etkileşimli Editoryal Portfolyo</em></a></li><li><a href="projeler.html#project-2"><img src="img/project2.jpg" alt="Hareketin Anatomisi" loading="lazy"><span class="num">02</span><strong>Hareketin Anatomisi</strong><em>TouchDesigner ve Yaratıcı Kodlama</em></a></li><li><a href="projeler.html#project-3"><img src="img/project3.jpg" alt="Orijinalin Ötesinde" loading="lazy"><span class="num">03</span><strong>Orijinalin Ötesinde</strong><em>Yaratıcı Görsel Manipülasyon</em></a></li></ul><a href="projeler.html" class="more">Projeler →</a></section>
+  <section aria-labelledby="ed-g"><div class="kicker"><span id="ed-g">Galeri</span><i></i></div><ul class="ed-gal"><li><a href="galeri.html#photo-1"><img src="img/gallery1.jpg" alt="Hazırlanan beyaz tütülü balerinler, yukarıdan görünüm." loading="lazy"><span>“Görmek, sözcüklerden önce gelir.”</span></a></li><li><a href="galeri.html#photo-2"><img src="img/gallery2.jpg" alt="Dudaklara dayanan bir elin yakın çekimi, yoğun grenli baskı." loading="lazy"><span>“Güzellik dünyayı kurtaracak.”</span></a></li><li><a href="galeri.html#photo-3"><img src="img/gallery3.jpg" alt="Pikapta dönen bir plak, kendi hızıyla bulanıklaşmış." loading="lazy"><span>“Bir kitap, içimizdeki donmuş denizin baltası olmalıdır.”</span></a></li><li><a href="galeri.html#photo-4"><img src="img/gallery4.jpg" alt="Üst üste yerleştirilmiş siyah beyaz film negatifi şeritleri." loading="lazy"><span>“Hayat bir cennettir ve hepimiz cennetteyiz, ama görmek istemiyoruz.”</span></a></li></ul><a href="galeri.html" class="more">Galeri →</a></section>
+  <section aria-labelledby="ed-j"><div class="kicker"><span id="ed-j">Blog</span><i></i></div><ul class="ed-posts"><li><a href="blog.html#post-1"><span class="circ" aria-hidden="true"></span><strong>Önyargının Mimarisi</strong><em>Yapay zekâ genellikle insan yargısına nesnel bir alternatif olarak görülür. Ancak oluşturduğumuz sistemler, kültürel öny…</em></a></li><li><a href="blog.html#post-2"><span class="circ" aria-hidden="true"></span><strong>Seçim Yanılsaması</strong><em>Sosyal medyayı her açtığımızda, bizim için önceden düzenlenmiş bir ortama giriyoruz. Sonsuz bir seçenek koleksiyonu gibi…</em></a></li><li><a href="blog.html#post-3"><span class="circ" aria-hidden="true"></span><strong>Durağanlığın Ötesinde</strong><em>Kanadalı Derivative şirketi tarafından geliştirilen TouchDesigner, 2000&#x27;li yılların başında ortaya çıktı. Kökeni üç boyu…</em></a></li></ul><a href="blog.html" class="more">Blog →</a></section>
+  <section class="ed-contact"><p class="bigc" aria-hidden="true">C</p><div><h2>İletişim</h2><p><a href="mailto:adrinataherkhani2008@gmail.com">adrinataherkhani2008@gmail.com</a></p><a href="iletisim.html" class="btn">Benimle iletişime geç →</a></div></section>
+</main>
+<footer class="foot">
+  <div class="rule2"></div>
+  <div class="foot-grid">
+    <div><a href="index.html" class="foot-mark">ADRINA</a><p>Adrina Taherkhani · Antalya, Türkiye</p><p><a href="mailto:adrinataherkhani2008@gmail.com">adrinataherkhani2008@gmail.com</a></p></div>
+    <nav aria-label="Menü"><ul><li><a href="index.html">Anasayfa</a></li><li><a href="hakkimda.html">Hakkımda</a></li><li><a href="projeler.html">Projeler</a></li><li><a href="blog.html">Blog</a></li><li><a href="galeri.html">Galeri</a></li><li><a href="iletisim.html">İletişim</a></li></ul></nav>
+    <div><p><a href="https://github.com/AdrinaTaherkhani" rel="me noopener">GitHub</a> · <a href="https://www.instagram.com/adriixvva/" rel="me noopener">Instagram</a></p><p><a href="cv.pdf" download="Adrina_Taherkhani_CV.pdf" class="cvlink">Özgeçmişi İndir</a></p><p>© 2026 Adrina Taherkhani. Tüm hakları saklıdır.</p></div>
+  </div>
+</footer>
+</div>
+<div id="vp"><div id="stage"></div></div>
+<nav id="secnav" aria-label="Menü"><ul><li><a href="index.html" aria-current="page">Anasayfa</a></li><li><a href="hakkimda.html">Hakkımda</a></li><li><a href="projeler.html">Projeler</a></li><li><a href="blog.html">Blog</a></li><li><a href="galeri.html">Galeri</a></li><li><a href="iletisim.html">İletişim</a></li></ul></nav>
+<script>window.__LINKS={"home": "index.html", "about": "hakkimda.html", "projects": "projeler.html", "blog": "blog.html", "gallery": "galeri.html", "contact": "iletisim.html", "alt": "en/index.html"};window.__NAV=[["hakkimda.html", "Hakkımda"], ["projeler.html", "Projeler"], ["blog.html", "Blog"], ["galeri.html", "Galeri"], ["iletisim.html", "İletişim"]];</script>
+<script>
+{
+const TPL = document.getElementById('tpl');
+class DCLogic { constructor(p){ this.props = p || {}; this.state = {}; }
+  setState(o){ Object.assign(this.state, typeof o === 'function' ? o(this.state) : o); schedule(); } }
+window.DCLogic = DCLogic;
+let queued = false;
+function schedule(){ if (queued) return; queued = true; queueMicrotask(() => { queued = false; render(); }); }
+const ev = (p, s) => { p = p.trim(); if (p === 'true') return true; if (p === 'false') return false;
+  return p.split('.').reduce((o, k) => o == null ? o : o[k], s); };
+const interp = (t, s) => t.replace(/\{\{\s*([^}]+?)\s*\}\}/g, (m, p) => { const v = ev(p, s); return v == null ? '' : v; });
+function build(node, scope, parent){
+  if (node.nodeType === 3){ parent.appendChild(document.createTextNode(interp(node.nodeValue, scope))); return; }
+  if (node.nodeType !== 1) return;
+  const t = node.localName;
+  if (t === 'sc-if'){ if (ev(node.getAttribute('value').replace(/[{}]/g, ''), scope)) node.childNodes.forEach(c => build(c, scope, parent)); return; }
+  if (t === 'sc-for'){ const list = ev(node.getAttribute('list').replace(/[{}]/g, ''), scope) || []; const as = node.getAttribute('as');
+    list.forEach((it, i) => { const s = Object.assign({}, scope, { [as]: it, $index: i }); node.childNodes.forEach(c => build(c, s, parent)); }); return; }
+  const el = node.namespaceURI && node.namespaceURI !== 'http://www.w3.org/1999/xhtml' ? document.createElementNS(node.namespaceURI, t) : document.createElement(t);
+  el.__on = {};
+  for (const a of node.attributes){ const n = a.name; if (n.startsWith('hint-')) continue;
+    const m = a.value.match(/^\{\{\s*([^}]+?)\s*\}\}$/);
+    if (/^on[a-z]/.test(n)){ const f = m ? ev(m[1], scope) : null; if (typeof f === 'function') el.__on[n.slice(2)] = f; continue; }
+    let v = m ? ev(m[1], scope) : interp(a.value, scope); if (v == null) v = '';
+    try { el.setAttribute(n, String(v)); } catch (e) {} }
+  node.childNodes.forEach(c => build(c, scope, el)); parent.appendChild(el);
+}
+function dispatch(e){ const f = this.__on && this.__on[e.type]; if (f) f(e); }
+function wire(el){ for (const k in el.__on){ if (!el.__w) el.__w = {}; if (!el.__w[k]){ el.addEventListener(k, dispatch); el.__w[k] = 1; } } }
+function wireAll(el){ if (el.nodeType !== 1) return; wire(el); for (const c of el.children) wireAll(c); }
+function morph(a, b){
+  if (a.nodeType === 3){ if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  const ba = b.attributes;
+  for (let i = a.attributes.length - 1; i >= 0; i--){ const n = a.attributes[i].name; if (!b.hasAttribute(n)) a.removeAttribute(n); }
+  for (let i = 0; i < ba.length; i++){ const n = ba[i].name, v = ba[i].value; if (a.getAttribute(n) !== v) a.setAttribute(n, v); }
+  a.__on = b.__on; wire(a);
+  const ac = a.childNodes, bc = Array.from(b.childNodes);
+  for (let i = 0; i < bc.length; i++){
+    const x = ac[i], y = bc[i];
+    if (!x){ a.appendChild(y); wireAll(y); continue; }
+    if (x.nodeType !== y.nodeType || (x.nodeType === 1 && (x.localName !== y.localName || x.namespaceURI !== y.namespaceURI))){ a.replaceChild(y, x); wireAll(y); continue; }
+    if (x.nodeType === 3 || x.nodeType === 1) morph(x, y);
+  }
+  while (ac.length > bc.length) a.removeChild(a.lastChild);
+}
+const stage = document.getElementById('stage');
+let comp;
+function render(){
+  const vals = comp.renderVals();
+  const f = document.createElement('div');
+  TPL.content.childNodes.forEach(c => build(c, vals, f));
+  f.setAttribute('id', 'stage'); f.setAttribute('style', stage.getAttribute('style') || '');
+  morph(stage, f);
+  document.documentElement.lang = comp.state.lang;
+  document.body.classList.toggle('zoomed', !!(comp.state.zoom || comp.state.photo || comp.state.circle >= 0));
+  for (const b of document.querySelectorAll('#pager button')) b.classList.toggle('on', +b.dataset.p === comp.state.pg);
+  fit();
+}
+// fit the spread (or one page on a phone held upright) to the screen
+function fit(){
+  const vw = window.innerWidth, vh = window.innerHeight;
+  let force = false; try { force = sessionStorage.getItem('adrina-spread') === '1'; } catch (e) {}
+  const ed = vw < 700 && !force;
+  document.body.classList.toggle('edmode', ed); document.body.classList.toggle('spread', !ed);
+  document.documentElement.style.overflow = ed ? 'auto' : 'hidden';
+  if (ed) return;
+  const W = 1588, H = 1123, pad = Math.min(24, vw * 0.02), NAVH = 50;
+  const s = Math.min((vw - pad * 2) / W, (vh - pad - NAVH) / H);
+  stage.style.transform = 'translate(' + Math.round((vw - W * s) / 2) + 'px,' + Math.round(Math.max(pad / 2, (vh - NAVH - H * s) / 2)) + 'px) scale(' + s + ')';
+}
+window.addEventListener('resize', fit);
+
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { lang: document.documentElement.lang === 'tr' ? 'tr' : 'en', proj:0, photo:0, zoom:'', circle:-1, big:0, mag:-1, fr:0, tx:0, ty:0, narrow:false, pg:0, muted: (() => { try { return localStorage.getItem('adrina-muted') === '1'; } catch (e) { return false; } })() }; this._cache = {}; this._mw = {}; }
+  componentDidMount(){
+    try {
+      const bump = () => this.setState({ fr: this.state.fr + 1 });
+      if (document.fonts && document.fonts.load) {
+        const T = 'AaÇçĞğİıÖöŞşÜü';
+        Promise.all(["400 12px 'Bodoni Moda'","500 12px 'Bodoni Moda'","400 40px 'Bodoni Moda'"].map(f => document.fonts.load(f, T))).then(bump).catch(() => {});
+        if (document.fonts.ready) document.fonts.ready.then(bump);
+      }
+      this._down = () => this.sound();
+      document.addEventListener('pointerdown', this._down, true);
+    } catch (e) {}
+  }
+  componentWillUnmount(){ try { document.removeEventListener('pointerdown', this._down, true); } catch (e) {} }
+  // soft paper rustle on the first tap, a small click on every tap after (browsers only allow sound after a tap)
+  sound(){
+    if (this.state.muted) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      if (!this._ac) this._ac = new AC();
+      const ac = this._ac; if (ac.state === 'suspended') ac.resume();
+      const t = ac.currentTime;
+      const noise = (len) => { const b = ac.createBuffer(1, Math.ceil(ac.sampleRate*len), ac.sampleRate), d = b.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random()*2-1; const s = ac.createBufferSource(); s.buffer = b; return s; };
+      if (!this._opened) {
+        this._opened = true;
+        const s = noise(1.1), f = ac.createBiquadFilter(), g = ac.createGain();
+        f.type = 'bandpass'; f.Q.value = 0.7; f.frequency.setValueAtTime(1500, t); f.frequency.exponentialRampToValueAtTime(5200, t + 0.9);
+        g.gain.setValueAtTime(0.0001, t);
+        [[0.02,.20],[0.12,.07],[0.2,.26],[0.34,.1],[0.46,.22],[0.6,.08],[0.72,.14],[0.95,.0001]].forEach(a => g.gain.linearRampToValueAtTime(a[1]*0.55, t + a[0]));
+        s.connect(f); f.connect(g); g.connect(ac.destination); s.start(t); s.stop(t + 1.1);
+      }
+      const bp = (at, fr, pk, du, q) => { const n = noise(du + 0.05), f = ac.createBiquadFilter(), gg = ac.createGain();
+        f.type = 'bandpass'; f.frequency.value = fr; f.Q.value = q; n.connect(f); f.connect(gg); gg.connect(ac.destination);
+        gg.gain.setValueAtTime(0.0001, at); gg.gain.linearRampToValueAtTime(pk, at + 0.002); gg.gain.exponentialRampToValueAtTime(0.0001, at + du); n.start(at); n.stop(at + du + 0.05); };
+      const o = ac.createOscillator(), og = ac.createGain(); o.type = 'square';
+      const t0 = t + (this._opened ? 0.0 : 0.02);
+      o.frequency.setValueAtTime(1400, t0); o.frequency.exponentialRampToValueAtTime(800, t0 + 0.01);
+      og.gain.setValueAtTime(0.0001, t0); og.gain.linearRampToValueAtTime(0.08, t0 + 0.002); og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.01);
+      o.connect(og); og.connect(ac.destination); o.start(t0); o.stop(t0 + 0.03);
+      bp(t0, 2200, 0.45, 0.014, 3);
+      bp(t0 + 0.07, 1800, 0.25, 0.012, 3);
+    } catch (e) {}
+  }
+  // zoom: a dry paper slide that ends in a soft knock
+  zoomSound(){
+    if (this.state.muted) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC || !this._ac) return;
+      const ac = this._ac; if (ac.state === 'suspended') ac.resume();
+      const t = ac.currentTime + 0.03;
+      const mk = (len) => { const b = ac.createBuffer(1, Math.ceil(ac.sampleRate*len), ac.sampleRate), d = b.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = Math.random()*2-1; const s = ac.createBufferSource(); s.buffer = b; return s; };
+      const s = mk(0.4), f = ac.createBiquadFilter(), g = ac.createGain();
+      f.type = 'bandpass'; f.Q.value = 0.9; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(2600, t + 0.3);
+      s.connect(f); f.connect(g); g.connect(ac.destination);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.22, t + 0.15); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+      s.start(t); s.stop(t + 0.4);
+      const o = ac.createOscillator(), og = ac.createGain(); o.type = 'sine';
+      o.frequency.setValueAtTime(140, t + 0.33); o.frequency.exponentialRampToValueAtTime(60, t + 0.41);
+      og.gain.setValueAtTime(0.0001, t + 0.33); og.gain.linearRampToValueAtTime(0.4, t + 0.332); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.41);
+      o.connect(og); og.connect(ac.destination); o.start(t + 0.33); o.stop(t + 0.44);
+      const k = mk(0.09), kf = ac.createBiquadFilter(), kg = ac.createGain();
+      kf.type = 'lowpass'; kf.frequency.value = 800; k.connect(kf); kf.connect(kg); kg.connect(ac.destination);
+      kg.gain.setValueAtTime(0.0001, t + 0.33); kg.gain.linearRampToValueAtTime(0.2, t + 0.332); kg.gain.exponentialRampToValueAtTime(0.0001, t + 0.37);
+      k.start(t + 0.33); k.stop(t + 0.42);
+    } catch (e) {}
+  }
+  // text width (canvas) with a small safety margin
+  tw(s, fs, fam, it){
+    const k = this.state.fr + '|' + fam + '|' + (it ? 'i' : 'n') + '|' + fs + '|' + s;
+    if (this._mw[k] !== undefined) return this._mw[k];
+    let w;
+    try { if (!this._ms) { const e = document.createElement('span'); e.setAttribute('aria-hidden', 'true');
+        e.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;line-height:1;pointer-events:none;font-weight:400'; document.body.appendChild(e); this._ms = e; }
+      const e = this._ms; e.style.fontFamily = fam; e.style.fontStyle = 'normal'; e.style.fontSize = fs + 'px'; e.textContent = s;
+      w = e.getBoundingClientRect().width * 1.004; }
+    catch (e) { w = s.length * fs * 0.5; }
+    if (Object.keys(this._mw).length > 6000) this._mw = {};
+    this._mw[k] = w; return w;
+  }
+  // fill a list of line slots with words; justify full lines, keep paragraph ends ragged
+  fill(toks, specs, fs, fam, center, minFill){
+    const sp = fs * 0.26, out = []; let n = 0;
+    for (let li = 0; li < specs.length && n < toks.length; li++) {
+      const L = specs[li]; let x0 = L.x0, width = L.x1 - L.x0;
+      if (toks[n].pb && toks[n].ind) { x0 += toks[n].ind; width -= toks[n].ind; }
+      const line = []; let sum = 0, nat = 0;
+      while (n + line.length < toks.length) {
+        const t = toks[n + line.length];
+        if (line.length && t.pb) break;
+        const nw = nat + (line.length ? sp : 0) + t.w;
+        if (nw > width) break;
+        line.push(t); sum += t.w; nat = nw;
+      }
+      if (!line.length) continue;
+      const end = (n + line.length >= toks.length) || toks[n + line.length].pb;
+      let gap = sp, x = x0;
+      if (!end && line.length > 1 && nat >= width * (minFill || 0.8)) gap = (width - sum) / (line.length - 1);
+      else if (center) x = x0 + (width - nat) / 2;
+      line.forEach((t, k) => { out.push({ s:t.s, x:x, y:L.y }); x += t.w + gap; });
+      n += line.length;
+    }
+    return { placed: out, left: toks.length - n };
+  }
+  renderVals() {
+    const D = {"L": {"en": {"vol": "Vol. I ✦ No. 01", "tagline": "An ongoing study of self.", "about": "About", "col": "Col. A", "portrait": "Adrina Taherkhani", "intro": "I'm a web developer and digital designer who loves learning new things. I've always been interested in fashion, photography, art and technology, and I enjoy finding ways to bring them together. I like experimenting with different ideas, figuring out how things work and creating things that feel a little different from what you'd normally see.", "edu": "Education", "uni": "Akdeniz University", "deg": "Computer Programming, Associate Degree", "yrs": "", "skills": "Featured Skills", "s1": "Web Development", "s2": "Digital Design", "s3": "Creative Coding", "ints": "Personal Interests", "prim": "Cinema · Fashion · Music", "oth": "Literature · Photography · Psychology · Technology · Architecture", "drag": "← Tap to open the full profile", "drag2": "Tap the column to enlarge it", "feat": "✦ The Feature ✦", "ftitle": "A Signature of One’s Own", "fopen": "Sometimes, the smallest detail says the most about who we are.", "fquote": "“My red soles are a part of my identity because people relate them to me, to my shoes and to my work.”", "fby": "— Christian Louboutin", "fcap": "Fig. 01 — Identity, expressed through the smallest details.", "mag": "Move cursor over text to enlarge", "cv": "Download CV", "works": "Selected Works", "three": "Three works · zoom ⤢", "ref": "Reference image", "details": "Details ↗", "foot": "Adrina · Front page", "cont": "Continued on the right →", "sound": "Sound on", "gal": "Gallery", "galhint": "Tap a photograph to enlarge it", "jour": "Blog", "jsub": "Three articles", "open": "Open →", "jtap": "Tap the circle to turn it", "close": "Close ✕", "contact": "Contact", "corr": "Correspondence", "chead": "ontact", "mail": "E-mail", "cta": "Contact me →", "back": "← Back to the full sheet", "plate": "Plate", "of": "of IV · swipe to turn", "proj": "Project", "tools": "Tools", "year": "Year", "status": "Status", "quote": "[Quotation — to be supplied]"}, "tr": {"vol": "Cilt I ✦ Sayı 01", "tagline": "Kendini keşfetmenin bitmeyen bir yolculuğu.", "about": "Hakkımda", "col": "Sütun A", "portrait": "Adrina Taherkhani", "intro": "Yeni şeyler öğrenmeyi seven bir web geliştiricisi ve dijital tasarımcıyım. Moda, fotoğrafçılık, sanat ve teknoloji her zaman ilgimi çekmiştir ve bunları bir araya getirmenin farklı yollarını keşfetmekten keyif alıyorum. Farklı fikirler denemeyi, bir şeylerin nasıl çalıştığını anlamayı ve alışılmışın biraz dışında hissettiren çalışmalar üretmeyi seviyorum.", "edu": "Eğitim", "uni": "Akdeniz Üniversitesi", "deg": "Bilgisayar Programcılığı, Ön Lisans", "yrs": "", "skills": "Öne Çıkan Beceriler", "s1": "Web Geliştirme", "s2": "Dijital Tasarım", "s3": "Yaratıcı Kodlama", "ints": "Kişisel İlgi Alanları", "prim": "Sinema · Moda · Müzik", "oth": "Edebiyat · Fotoğrafçılık · Psikoloji · Teknoloji · Mimarlık", "drag": "← Profilin tamamı için dokunun", "drag2": "Büyütmek için sütuna dokunun", "feat": "✦ Kapak Konusu ✦", "ftitle": "Kendine Özgü Bir İmza", "fopen": "Bazen kim olduğumuzu en iyi anlatan şey, en küçük ayrıntıdır.", "fquote": "“Kırmızı tabanlarım kimliğimin bir parçası çünkü insanlar onları benimle, ayakkabılarımla ve çalışmalarım ile ilişkilendiriyor.”", "fby": "— Christian Louboutin", "fcap": "Fig. 01 — En küçük ayrıntılarla ifade edilen kimlik.", "mag": "Büyütmek için imleci metnin üzerinde gezdirin", "cv": "Özgeçmişi İndir", "works": "Seçili Çalışmalar", "three": "Üç çalışma · yakınlaştır ⤢", "ref": "Referans görsel", "details": "Detaylar ↗", "foot": "Adrina · Ön sayfa", "cont": "Devamı sağda →", "sound": "Ses açık", "gal": "Galeri", "galhint": "Büyütmek için bir fotoğrafa dokunun", "jour": "Blog", "jsub": "Üç yazı", "open": "Aç →", "jtap": "Çevirmek için daireye dokunun", "close": "Kapat ✕", "contact": "İletişim", "corr": "Yazışma", "chead": "İletişim", "mail": "E-posta", "cta": "Benimle iletişime geç →", "back": "← Tüm sayfaya dön", "plate": "Levha", "of": "/ IV · çevirmek için kaydırın", "proj": "Proje", "tools": "Araçlar", "year": "Yıl", "status": "Durum", "quote": "[Alıntı — eklenecek]"}}, "FEAT": {"en": ["Christian Louboutin's iconic red soles demonstrate how a seemingly small detail can become an unmistakable part of a designer's identity. Beyond their aesthetic appeal, they represent the importance of individuality and creating something that people instinctively associate with its creator.", "This is something I find particularly inspiring in design. I believe that creating something professionally and precisely is important, but developing a recognizable personal identity is equally valuable.", "I want to create work that not only looks good but also carries something distinctive — something that remains in people's minds long after they have seen it."], "tr": ["Christian Louboutin'in ikonik kırmızı tabanları, görünüşte küçük bir ayrıntının nasıl bir tasarımcının kimliğinin ayırt edici bir parçasına dönüşebileceğini gösteriyor. Estetik değerlerinin ötesinde, bireyselliğin ve insanların içgüdüsel olarak yaratıcısıyla ilişkilendirdiği bir şey üretmenin önemini temsil ediyorlar.", "Tasarımda bana özellikle ilham veren şeylerden biri de bu. Bir çalışmayı profesyonel ve özenli bir şekilde ortaya koymanın önemli olduğuna inanıyorum, ancak tanınabilir bir kişisel kimlik oluşturmanın da aynı derecede değerli olduğunu düşünüyorum.", "Yalnızca güzel görünen değil, aynı zamanda kendine özgü bir karakter taşıyan ve insanların gördükten uzun süre sonra bile akıllarında kalan çalışmalar üretmek istiyorum."]}, "J": {"en": [["The Architecture of Bias", ["Artificial intelligence is often perceived as an objective alternative to human judgment. However, the systems we create learn from data produced by societies that are already shaped by cultural prejudices, historical inequalities and subjective perspectives.", "When an algorithm is trained on historical data, it can inherit the patterns and inequalities present within it. Rather than eliminating human prejudice, artificial intelligence can reproduce and even amplify it on a much larger scale.", "From facial recognition to recruitment systems, algorithmic bias can influence decisions that have real consequences for people's lives. What makes this particularly concerning is that discrimination can become less visible when presented as the result of an objective mathematical process.", "I find it interesting that a technology designed to imitate human intelligence can also reflect some of humanity's greatest flaws. Perhaps creating fairer artificial intelligence requires us to first recognize and confront the prejudices within our own societies."]], ["The Illusion of Choice", ["Every time we open social media, we enter an environment that has already been curated for us. What appears to be an endless collection of choices is actually a carefully selected version of reality.", "The more frequently we are exposed to a particular aesthetic, sound or idea, the more familiar it becomes. Over time, that familiarity can influence our preferences without us consciously realizing it.", "I find it interesting how platforms that encourage self-expression can also make individuality increasingly difficult. Fashion, music and visual aesthetics begin to resemble one another as people consume the same algorithmically recommended content.", "How much of what we like is genuinely a reflection of who we are, and how much is a reflection of what we have repeatedly been shown? Perhaps discovering our own taste requires looking beyond what is recommended to us."]], ["Beyond the Static", ["Developed by the Canadian company Derivative, TouchDesigner emerged in the early 2000s. Originating from the 3D animation software Houdini, it was designed to give artists the ability to create and manipulate digital visuals in real time.", "Initially used for live musical performances and experimental visuals, TouchDesigner underwent a significant transformation in 2008 with the introduction of GPU-based rendering. Throughout the following decade, its applications expanded into interactive installations, projection mapping and immersive digital art.", "Unlike conventional design software, TouchDesigner operates through a system of interconnected nodes. Mathematical equations, sound frequencies, camera tracking and sensor data can be processed simultaneously, allowing abstract numerical information to become dynamic visual experiences.", "What fascinates me most about TouchDesigner is how naturally it brings together disciplines that are often considered separate. Mathematics becomes a visual language, sound becomes movement, and technology becomes a medium through which art can respond to its surroundings."]]], "tr": [["Önyargının Mimarisi", ["Yapay zekâ genellikle insan yargısına nesnel bir alternatif olarak görülür. Ancak oluşturduğumuz sistemler, kültürel önyargılar, tarihsel eşitsizlikler ve öznel bakış açılarıyla şekillenmiş toplumların ürettiği verilerden öğrenir.", "Bir algoritma geçmişe ait verilerle eğitildiğinde, bu verilerde bulunan örüntüleri ve eşitsizlikleri de öğrenebilir. Yapay zekâ, insan önyargılarını ortadan kaldırmak yerine onları yeniden üretebilir ve hatta çok daha geniş bir ölçekte güçlendirebilir.", "Yüz tanıma teknolojilerinden işe alım sistemlerine kadar algoritmik önyargılar, insanların yaşamları üzerinde gerçek sonuçlar doğuran kararları etkileyebilir. Özellikle endişe verici olan, ayrımcılığın nesnel bir matematiksel sürecin sonucu olarak sunulduğunda daha az görünür hâle gelebilmesidir.", "İnsan zekâsını taklit etmek üzere tasarlanmış bir teknolojinin, insanlığın en büyük kusurlarından bazılarını da yansıtabilmesini ilginç buluyorum. Belki de daha adil bir yapay zekâ oluşturabilmek için öncelikle kendi toplumlarımızdaki önyargıları tanımamız ve onlarla yüzleşmemiz gerekiyor."]], ["Seçim Yanılsaması", ["Sosyal medyayı her açtığımızda, bizim için önceden düzenlenmiş bir ortama giriyoruz. Sonsuz bir seçenek koleksiyonu gibi görünen şey, aslında gerçekliğin özenle seçilmiş bir versiyonudur.", "Belirli bir estetiğe, sese veya fikre ne kadar sık maruz kalırsak, o şey bize o kadar tanıdık gelmeye başlar. Zamanla bu aşinalık, bilinçli olarak farkına varmadan tercihlerimizi etkileyebilir.", "Kendini ifade etmeyi teşvik eden platformların, aynı zamanda bireyselliği giderek zorlaştırmasını ilginç buluyorum. İnsanlar algoritmalar tarafından önerilen benzer içerikleri tükettikçe moda, müzik ve görsel estetik anlayışları birbirine benzemeye başlıyor.", "Sevdiğimiz şeylerin ne kadarı gerçekten kim olduğumuzu, ne kadarı ise bize tekrar tekrar gösterilenleri yansıtıyor? Belki de kendi zevklerimizi keşfetmek, bize önerilenlerin ötesine bakmayı gerektiriyor."]], ["Durağanlığın Ötesinde", ["Kanadalı Derivative şirketi tarafından geliştirilen TouchDesigner, 2000'li yılların başında ortaya çıktı. Kökeni üç boyutlu animasyon yazılımı Houdini'ye dayanan bu program, sanatçıların dijital görselleri gerçek zamanlı olarak oluşturabilmelerini ve değiştirebilmelerini sağlamak amacıyla geliştirildi.", "Başlangıçta canlı müzik performansları ve deneysel görseller için kullanılan TouchDesigner, 2008 yılında GPU tabanlı görüntü işleme teknolojisinin kullanılmaya başlanmasıyla önemli bir dönüşüm geçirdi. Takip eden on yıl boyunca kullanım alanları etkileşimli enstalasyonlara, projeksiyon haritalamaya ve sürükleyici dijital sanat deneyimlerine kadar genişledi.", "Geleneksel tasarım yazılımlarının aksine TouchDesigner, birbirine bağlı düğümlerden oluşan bir sistemle çalışır. Matematiksel denklemler, ses frekansları, kamera takibi ve sensör verileri eş zamanlı olarak işlenebilir. Böylece soyut sayısal bilgiler dinamik görsel deneyimlere dönüştürülebilir.", "TouchDesigner'da beni en çok etkileyen şey, genellikle birbirinden ayrı kabul edilen disiplinleri doğal bir şekilde bir araya getirebilmesidir. Matematik görsel bir dile, ses harekete, teknoloji ise sanatın çevresine tepki verebilmesini sağlayan bir araca dönüşür."]]]}, "PROJ": {"en": [["An Ongoing Study of Self", "Interactive Editorial Portfolio", "I've always loved the way magazines tell stories through typography, photography and layout. With this project, I wanted to bring that experience into a digital space, combining the timeless feel of printed editorials with interactive elements that make exploring a website a little more interesting.", "HTML5, CSS3, JavaScript, Figma", "2026", "In progress"], ["The Anatomy of Motion", "TouchDesigner & Creative Coding", "I was fascinated by the precision of camera tracking technology, which eventually led me to discover TouchDesigner. What interested me most was how mathematics, sound, color, movement and sensor data could all come together in one visual experience. That inspired me to explore creative coding and experiment with the relationship between geometry, motion and interactive technology.", "TouchDesigner", "2026", "Concept project"], ["Beyond the Original", "Creative Image Manipulation", "What I enjoy most about image editing is how many possibilities a single photograph can hold. I like experimenting with distortion, textures, composition and unconventional techniques to change the way an image is perceived.", "Adobe Photoshop", "2026", ""]], "tr": [["Kendini Keşfetmenin Bitmeyen Yolculuğu", "Etkileşimli Editoryal Portfolyo", "Dergilerin tipografi, fotoğrafçılık ve sayfa düzeni aracılığıyla hikâyeler anlatma biçimini her zaman sevmişimdir. Bu projeyle, basılı dergilerin zamansız estetiğini web sitesini keşfetme deneyimini daha ilgi çekici hâle getiren etkileşimli öğelerle birleştirerek bu deneyimi dijital ortama taşımak istedim.", "HTML5, CSS3, JavaScript, Figma", "2026", "Geliştirme aşamasında"], ["Hareketin Anatomisi", "TouchDesigner ve Yaratıcı Kodlama", "Kamera takip teknolojisinin hassasiyeti beni oldukça etkiledi ve bu ilgim zamanla TouchDesigner'ı keşfetmemi sağladı. Beni en çok etkileyen şey, matematik, ses, renk, hareket ve sensör verilerinin tek bir görsel deneyimde bir araya gelebilmesiydi. Bu durum, yaratıcı kodlamayı keşfetmem ve geometri, hareket ile etkileşimli teknoloji arasındaki ilişki üzerine denemeler yapmam için bana ilham verdi.", "TouchDesigner", "2026", "Konsept proje"], ["Orijinalin Ötesinde", "Yaratıcı Görsel Manipülasyon", "Görsel düzenlemede en çok sevdiğim şey, tek bir fotoğrafın ne kadar fazla olasılık barındırabileceğidir. Bir görselin algılanma biçimini değiştirmek için deformasyon, dokular, kompozisyon ve alışılmışın dışındaki tekniklerle denemeler yapmayı seviyorum.", "Adobe Photoshop", "2026", ""]]}};
+    const st = this.state, lg = st.lang, W = st.narrow ? 794 : 1588, H = 1123;
+    const R = { feature:[196,170,598,600], projects:[196,740,598,383],
+                gallery:[794,60,794,340], blog:[794,380,360,743], contact:[1140,380,448,743], page2:[794,0,794,1123] };
+    let sheetT = 'translate(' + (st.narrow ? -794 * st.pg : 0) + 'px,0px) scale(1)';
+    if (R[st.zoom]) { const [x,y,w,h] = R[st.zoom]; const s = Math.min(W/w, H/h)*0.94;
+      sheetT = 'translate(' + ((W-w*s)/2 - x*s) + 'px,' + ((H-h*s)/2 - y*s) + 'px) scale(' + s + ')'; }
+    // first tap on a part zooms into it; once zoomed in, that part's own animation runs
+    const z = (n) => () => { if (this.state.narrow && n === 'gallery') return; if (this.state.zoom !== n && this.state.zoom !== 'page2') { this.zoomSound(); this.setState({ zoom:n }); } };
+    const g = (n, fn) => () => { if (this.state.zoom === n || this.state.zoom === 'page2' || (this.state.narrow && n === 'gallery')) fn(); };
+
+    // ---- feature story: left column beside the heel, then around the shoe; the size is chosen so ALL of it fits ----
+    const SK = 'S' + lg + st.fr;
+    if (!this._cache[SK]) {
+      const FAM = "'Bodoni Moda',serif", paras = D.FEAT[lg];
+      const BX = [[0,157],[18,178],[36,197],[54,213],[72,226],[90,234],[108,246],[126,257],[144,266],[162,275],[180,283],[198,290],[216,298],[234,308],[252,410],[270,452],[288,493],[306,524]];
+      const bx = (y) => { if (y <= 0) return BX[0][1]; for (let i = 1; i < BX.length; i++) if (y <= BX[i][0]) { const a = BX[i-1], b = BX[i]; return a[1] + (b[1]-a[1]) * (y-a[0]) / (b[0]-a[0]); } return 524; };
+      let best = null;
+      for (let fs = 13.5; fs >= 8.5; fs -= 0.25) {
+        const lh = fs * 1.5, dcFs = lh * 2.25, capW = this.tw('C', dcFs, "'Bodoni Moda',serif", false) + 4;
+        const toks = []; paras.forEach((p, pi) => p.split(' ').forEach((w, wi) => { const s = (pi === 0 && wi === 0) ? w.slice(1) : w;
+          toks.push({ s, w: this.tw(s, fs, FAM, false), pb: wi === 0, ind: (pi === 0 ? 0 : fs * 1.1) }); }));
+        const specs = [];
+        for (let y = 0; y + lh <= 318; y += lh) specs.push({ x0: (y < lh*2 ? capW : 0), x1: 84, y });
+        for (let y = 0; y + lh <= 316; y += lh) specs.push({ x0: bx(y + lh) + 9, x1: 542, y });
+        const r = this.fill(toks, specs, fs, FAM, false);
+        best = { fs, r, lh, dcFs };
+        if (r.left === 0) break;
+      }
+      this._cache[SK] = best;
+    }
+    const SB = this._cache[SK];
+    const SC = [1.75, 1.38, 1.14], CO = ['#000000', '#1A1A1A', '#2A2A2A'];
+    const sw = SB.r.placed.map((p, i) => { const d = st.mag < 0 ? 9 : Math.abs(i - st.mag);
+      return { s:p.s, x:Math.round(p.x*10)/10, y:Math.round((p.y + (SB.lh - SB.fs)/2)*10)/10, t:'scale(' + (SC[d] || 1) + ')', c: CO[d] || '#111111', z: d < 3 ? 3 - d : 0,
+        on: () => { if (this.state.mag !== i) this.setState({ mag:i }); } }; });
+
+    // ---- selected works ----
+    const P = D.PROJ[lg].map(a => ({ t:a[0], c:a[1], d:a[2], tools:a[3], y:a[4], s:a[5], sl: a[5] ? D.L[lg].status : '' }));
+    const k = st.proj, o = (n) => g('projects', () => this.setState({ proj:n }));
+
+    // ---- journal: four quarters of one circle; the text fills each quarter edge to edge ----
+    const JJ = D.J[lg];
+    const circles = JJ.map((a, i) => ({ title:a[0], open: g('blog', () => this.setState({ circle:i, big:0 })) }));
+    const cj = JJ[st.circle];
+    let jw = [], jFs = 20, jcap = { l:'', x:0, y:0, s:0, f:0 };
+    if (cj) {
+      const JK = 'J' + lg + st.circle + '_' + st.fr;
+      if (!this._cache[JK]) {
+        const FAM = "'Bodoni Moda',serif", RR = 516, C = 520, G = 30;
+        const mk = (p, fs, cap) => p.split(' ').map((w, wi) => ({ s:(cap && wi === 0) ? w.slice(1) : w, w:this.tw((cap && wi === 0) ? w.slice(1) : w, fs, FAM, false), pb: wi === 0, ind: 0 })).filter(t => t.s);
+        // one quarter of the disc: lines run parallel to the straight edge, each ending on the arc
+        const quad = (fs, cap, mul) => { const lh = fs * (mul || 1.3), n = Math.floor((RR - G) / lh), specs = [];
+          for (let k = 0; k < n; k++) { const yt = -G - (n - k) * lh, d = -yt, xm = Math.sqrt(Math.max(0, RR*RR - d*d));
+            if (xm - G < fs * 4) continue; specs.push({ x0:G, x1:xm - 2, y:yt }); }
+          const capS = 3 * lh - 4;
+          if (cap) for (let k = 0; k < 3 && k < specs.length; k++) specs[k].x0 += capS + 8;
+          return { specs, lh, capS }; };
+        let fit = 12;
+        for (let fs = 36; fs >= 12; fs -= 0.5) {
+          let ok = true;
+          cj[1].forEach((p, pi) => { if (!ok) return; const Q = quad(fs, pi === 0); if (this.fill(mk(p, fs, pi === 0), Q.specs, fs, FAM, false, 0.6).left > 0) ok = false; });
+          if (ok) { fit = fs; break; }
+        }
+        const words = [], mulOf = [];
+        cj[1].forEach((p, pi) => { let mul = 1.3;
+          for (let m = 2.1; m >= 1.3; m -= 0.05) { if (this.fill(mk(p, fit, pi === 0), quad(fit, pi === 0, m).specs, fit, FAM, false, 0.6).left === 0) { mul = m; break; } }
+          mulOf.push(mul); });
+        const Q0 = quad(fit, true, mulOf[0]);
+        cj[1].forEach((p, pi) => { const Q = quad(fit, pi === 0, mulOf[pi]), r = this.fill(mk(p, fit, pi === 0), Q.specs, fit, FAM, false, 0.6), a = 90 * pi;
+          r.placed.forEach(w => { const yy = w.y + (Q.lh - fit)/2; words.push({ s:w.s, x:Math.round((C + w.x)*10)/10, y:Math.round((C + yy)*10)/10, ox:Math.round(-w.x*10)/10, oy:Math.round(-yy*10)/10, r:'rotate(' + a + 'deg)' }); }); });
+        const cap = { l: cj[1][0].charAt(0), x: C + G, y: C + (Q0.specs[0] ? Q0.specs[0].y + 2 : -300), s: Math.round(Q0.capS), f: Math.round(Q0.capS * 0.8) };
+        this._cache[JK] = { fit, words, cap };
+      }
+      jw = this._cache[JK].words; jFs = this._cache[JK].fit; jcap = this._cache[JK].cap;
+    }
+
+    // ---- gallery wheel ----
+    const cur = st.photo;
+    const cards = [1,2,3,4].map(q => {
+      let d = q - cur; if (d > 2) d -= 4; if (d < -1) d += 4;
+      const a = Math.abs(d);
+      return { img: ['img/gallery1.jpg', 'img/gallery2.jpg', 'img/gallery3.jpg', 'img/gallery4.jpg'][q-1], n: ['','I','II','III','IV'][q],
+        t: 'translateX(' + (d*350) + 'px) translateZ(' + (-a*330) + 'px) rotateY(' + (-d*52) + 'deg)' + (d === 0 ? ' rotateX(' + (st.ty || 0) + 'deg) rotateY(' + (st.tx || 0) + 'deg)' : ''),
+        o: a > 1 ? 0 : (a === 1 ? 0.75 : 1), z: 10 - a };
+    });
+    const op = (q) => g('gallery', () => this.setState({ photo:q, zoom:'page2' }));
+    const step = (s) => () => this.setState({ photo: ((this.state.photo - 1 + s + 4) % 4) + 1 });
+    const QQ = { en: [['Seeing comes before words.', 'John Berger, Ways of Seeing'], ['Beauty will save the world.', 'Fyodor Dostoevsky, The Idiot'], ['A book must be the axe for the frozen sea within us.', 'Franz Kafka, letter to Oskar Pollak, 1904'], ['Life is paradise, and we are all in paradise, but we won\'t see it.', 'Fyodor Dostoevsky, The Brothers Karamazov']],
+      tr: [['Görmek, sözcüklerden önce gelir.', 'John Berger, Görme Biçimleri'], ['Güzellik dünyayı kurtaracak.', 'Dostoyevski, Budala'], ['Bir kitap, içimizdeki donmuş denizin baltası olmalıdır.', 'Franz Kafka, Oskar Pollak\'a mektup, 1904'], ['Hayat bir cennettir ve hepimiz cennetteyiz, ama görmek istemiyoruz.', 'Dostoyevski, Karamazov Kardeşler']] }[lg];
+    const qv = {}; QQ.forEach((q, i) => { qv['q' + (i+1) + '_t'] = q[0]; qv['q' + (i+1) + '_by'] = q[1]; });
+    const qc = QQ[Math.max(0, cur - 1)];
+    const L = D.L[lg];
+    const flat = (pre, obj) => { const r = {}; Object.keys(obj).forEach(key => { r[pre + '_' + key] = obj[key]; }); return r; };
+    return {
+      mailHref: (st.zoom === 'contact' || st.zoom === 'page2') ? 'mailto:adrinataherkhani2008@gmail.com?subject=' + encodeURIComponent(lg === 'tr' ? 'Merhaba Adrina' : 'Hello Adrina') : '#',
+      ...qv, qc_t: qc[0], qc_by: qc[1], ...flat('L', L), ...flat('P0', P[0]), ...flat('P1', P[1]), ...flat('P2', P[2]), ...flat('PP', P[k-1] || P[0]), projCls: st.zoom === 'projects' ? 'pin' : '', galCls: st.zoom === 'gallery' ? 'gin' : '', tiltMove: (e) => { try { const r = e.currentTarget.getBoundingClientRect(), nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5, tx = Math.round(nx * 14), ty = Math.round(-ny * 10); if (tx !== (this.state.tx || 0) || ty !== (this.state.ty || 0)) this.setState({ tx, ty }); } catch (er) {} }, tiltEnd: () => this.setState({ tx:0, ty:0 }), projImg: ({'1':'img/project1.jpg','2':'img/project2.jpg','3':'img/project3.jpg'})[String(k || 1)],
+      toEN: () => { if (lg !== 'en' && window.__LINKS) location.href = window.__LINKS.alt; },
+      toTR: () => { if (lg !== 'tr' && window.__LINKS) location.href = window.__LINKS.alt; },
+      contactHref: (st.zoom === 'contact' || st.zoom === 'page2') && window.__LINKS ? window.__LINKS.contact : '#',
+      navLbl: lg === 'tr' ? 'Sayfalar' : 'Pages',
+      navItems: (window.__NAV || []).map(n => ({ href: n[0], label: n[1] })),
+      fullLbl: lg === 'tr' ? 'Tam sayfayı aç →' : 'Open the full page →',
+      fullHref: (() => { const K = window.__LINKS; if (!K) return '';
+        if (st.circle >= 0) return K.blog + '#post-' + (st.circle + 1);
+        if (st.photo) return K.gallery + '#photo-' + st.photo;
+        if (st.proj) return K.projects + '#project-' + st.proj;
+        return ({ about: K.about, projects: K.projects, gallery: K.gallery, blog: K.blog, contact: K.contact })[st.zoom] || ''; })(),
+      enW: lg === 'en' ? 700 : 400, trW: lg === 'tr' ? 700 : 400, enU: lg === 'en' ? 'underline' : 'none', trU: lg === 'tr' ? 'underline' : 'none',
+      toggleSound: () => { const m = !this.state.muted; try { localStorage.setItem('adrina-muted', m ? '1' : '0'); } catch (e) {} this.setState({ muted: m }); },
+      soundOn: this.state.muted ? 'false' : 'true', soundLbl: this.state.muted ? (lg === 'tr' ? 'Ses kapalı' : 'Sound off') : (lg === 'tr' ? 'Ses açık' : 'Sound on'),
+      stageW: st.narrow ? 794 : 1588, aboutW: st.narrow ? 794 : 820, rootCls: st.narrow ? 'narrow' : 'wide',
+      goP2: () => { if (this.state.narrow && !this.state.zoom) this.setState({ pg:1 }); },
+      cvClick: (e) => { if (window.__cvSave) { e.preventDefault(); window.__cvSave(); } },
+      sheetT, showAbout: st.zoom === 'about', isZoomed: !!st.zoom, zOut: () => this.setState({ zoom:'', photo:0, circle:-1, proj:0, pg: this.state.narrow && R[this.state.zoom] && R[this.state.zoom][0] >= 794 ? 1 : this.state.pg }),
+      zAbout:z('about'), zFeature:z('feature'), zProjects:z('projects'), zGallery:z('gallery'), zBlog:z('blog'), zContact:z('contact'),
+      sw, sFs: SB.fs, dcFs: Math.round(SB.dcFs*10)/10, dcTop: Math.round((SB.lh*0.5 - SB.dcFs*0.22)*10)/10, magOff: () => this.setState({ mag:-1 }),
+      p1:o(1), p2:o(2), p3:o(3), showProj:k>0, projNum:['','01','02','03'][k], projLeft:[0,224,250,250][k], closeProj:() => this.setState({ proj:0 }),
+      circles, showCircle: !!cj, bigTitle: cj ? cj[0] : '', jw, jFs, jcL:jcap.l, jcX:jcap.x, jcY:jcap.y, jcS:jcap.s, jcF:jcap.f,
+      bigRot: 'rotate(' + (-90*st.big) + 'deg)', bigTurn: () => this.setState({ big: this.state.big + 1 }),
+      closeCircle: () => this.setState({ circle:-1 }),
+      open1:op(1), open2:op(2), open3:op(3), open4:op(4), cards, prev:step(-1), next:step(1),
+      showPhoto: cur > 0, photoNum: ['','I','II','III','IV'][cur], close: () => this.setState({ photo:0, zoom: this.state.narrow ? '' : 'gallery' })
+    };
+  }
+}
+
+comp = new Component({}); window.__comp = comp;
+document.body.classList.toggle('narrow', false);
+fit(); render();
+if (comp.componentDidMount) comp.componentDidMount();
+// page switcher and swipe on phones
+for (const b of document.querySelectorAll('#pager button')) b.addEventListener('click', () => { if (!comp.state.zoom) comp.setState({ pg: +b.dataset.p }); });
+let sx = null, sy = null;
+window.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+window.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+  if (!comp.state.narrow || comp.state.zoom || comp.state.photo || comp.state.circle >= 0) return;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) comp.setState({ pg: dx < 0 ? 1 : 0 }); }, { passive: true });
+// Escape steps back out of whatever is open
+window.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const st = comp.state;
+  if (st.circle >= 0) comp.setState({ circle: -1 }); else if (st.photo) comp.setState({ photo: 0, zoom: 'gallery' });
+  else if (st.proj) comp.setState({ proj: 0 }); else if (st.zoom) comp.setState({ zoom: '', proj: 0 }); });
+// CV: inside Claude the page saves through the platform; anywhere else the plain link downloads the file
+(async () => { try { if (!window.claude || !window.claude.use) return; const dl = await window.claude.use('downloads'); if (!dl) return;
+  window.__cvSave = async () => { try { const r = await fetch('cv.pdf'); const blob = await r.blob();
+    await dl.save({ filename: 'Adrina_Taherkhani_CV.pdf', data: blob }); } catch (e) {} }; } catch (e) {} })();
+}
+</script>
+<script src="js/site.js"></script>
+</body>
+</html>
