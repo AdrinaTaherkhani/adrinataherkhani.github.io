@@ -751,7 +751,7 @@ class Component extends DCLogic {
     });
     const op = (q) => g('gallery', () => this.setState({ photo:q, zoom:'page2' }));
     const step = (s) => () => this.setState({ photo: ((this.state.photo - 1 + s + 4) % 4) + 1 });
-    const QQ = { en: [['Seeing comes before words.', 'John Berger, Ways of Seeing'], ['Beauty will save the world.', 'Fyodor Dostoevsky, The Idiot'], ['A book must be the axe for the frozen sea within us.', 'Franz Kafka, letter to Oskar Pollak, 1904'], ['Life is paradise, and we are all in paradise, but we won\'t see it.', 'Fyodor Dostoevsky, The Brothers Karamazov']],
+    const QQ = { en: [['Seeing comes before words.', 'Berger, Ways of Seeing'], ['Beauty will save the world.', 'Dostoevsky, The Idiot'], ['A book must be the axe for the frozen sea within us.', 'Kafka, letter to Oskar Pollak, 1904'], ['Life is paradise, and we are all in paradise, but we won\'t see it.', 'Dostoevsky, The Brothers Karamazov']],
       tr: [['Görmek, sözcüklerden önce gelir.', 'John Berger, Görme Biçimleri'], ['Güzellik dünyayı kurtaracak.', 'Dostoyevski, Budala'], ['Bir kitap, içimizdeki donmuş denizin baltası olmalıdır.', 'Franz Kafka, Oskar Pollak\'a mektup, 1904'], ['Hayat bir cennettir ve hepimiz cennetteyiz, ama görmek istemiyoruz.', 'Dostoyevski, Karamazov Kardeşler']] }[lg];
     const qv = {}; QQ.forEach((q, i) => { qv['q' + (i+1) + '_t'] = q[0]; qv['q' + (i+1) + '_by'] = q[1]; });
     const qc = QQ[Math.max(0, cur - 1)];
