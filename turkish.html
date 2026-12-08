@@ -89,6 +89,9 @@ body.gwhirl [data-card] img{filter:blur(1px)}
 .vy{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .vy.grab{cursor:grabbing}
 .vy.grab .vy-disc{animation-play-state:paused}
+/* contact: the big C gives a little shake whenever the mouse is on it */
+.bigC{transform-origin:50% 62%}
+.bigC:hover{animation:cshake 1.5s cubic-bezier(.36,.07,.19,.97) infinite}
 /* projects: lift + image push on hover, cards rise in when the part is zoomed, pop-up flips up */
 .pc{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 .pc:hover{transform:translateY(-7px)}
@@ -353,7 +356,7 @@ em,cite{font-style:normal}</style>
         <span style="font-family:'Bodoni Moda',serif;font-size:11.5px;letter-spacing:0.22em;text-transform:uppercase;font-weight:600;color:#111111">{{L_contact}}</span>
         <span style="font-family:'Bodoni Moda',serif;font-style:normal;font-size:14px">{{L_corr}}</span>
       </div>
-      <span aria-hidden="true" style="position: absolute; left: 7px; top: 65px; font-family: 'Bodoni Moda',serif; font-weight: 400; font-size: 640px; line-height: 0.86; letter-spacing: -0.04em; color: #111111; width: 413px; height: 591px">C</span>
+      <span aria-hidden="true" class="bigC" style="position: absolute; left: 7px; top: 65px; font-family: 'Bodoni Moda',serif; font-weight: 400; font-size: 640px; line-height: 0.86; letter-spacing: -0.04em; color: #111111; width: 413px; height: 591px">C</span>
       <div style="position:absolute;left:154px;top:234px;width:278px;display:flex;flex-direction:column;gap:12px">
         <span style="font-family: 'Bodoni Moda',serif; font-style: normal; font-size: 26px; line-height: 1.05; width: 220px">{{L_chead}}</span>
         <div style="height:1px;background:#111111"></div>
