@@ -587,8 +587,11 @@ class Component extends DCLogic {
         Promise.all(["400 12px 'Bodoni Moda'","500 12px 'Bodoni Moda'","400 40px 'Bodoni Moda'"].map(f => document.fonts.load(f, T))).then(bump).catch(() => {});
         if (document.fonts.ready) document.fonts.ready.then(bump);
       }
-      this._down = () => this.sound();
+      // a mouse clicks on press; a finger only on a real tap, so scrolling on a phone stays silent
+      this._down = (e) => { this._pt = e.pointerType; if (e.pointerType === 'mouse') this.sound(); };
       document.addEventListener('pointerdown', this._down, true);
+      this._tap = () => { if (this._pt && this._pt !== 'mouse') this.sound(); };
+      document.addEventListener('click', this._tap, true);
       // iPhone only lets sound start inside a finished tap (touchend / click): play one silent sample there to unlock it
       this._unlock = () => { try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC || this.state.muted) return;
         if (!this._ac) this._ac = new AC(); const ac = this._ac; if (ac.state === 'running') return;
@@ -598,7 +601,7 @@ class Component extends DCLogic {
       document.addEventListener('visibilitychange', () => { if (!document.hidden && this._ac && this._ac.state !== 'running') this._ac.resume().catch(() => {}); });
     } catch (e) {}
   }
-  componentWillUnmount(){ try { document.removeEventListener('pointerdown', this._down, true); } catch (e) {} }
+  componentWillUnmount(){ try { document.removeEventListener('pointerdown', this._down, true); document.removeEventListener('click', this._tap, true); } catch (e) {} }
   // soft paper rustle on the first tap, a small click on every tap after (browsers only allow sound after a tap)
   sound(){
     if (this.state.muted) return;
