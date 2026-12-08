@@ -113,6 +113,8 @@ body.spread.zoomed::after{opacity:1}
 #secnav a{display:block;padding:8px 14px;color:#fff;font:500 11px/1 'Bodoni Moda',serif;letter-spacing:.18em;text-transform:uppercase}
 #secnav a:hover,#secnav a:focus-visible{background:#fff;color:#111;outline:none}
 #secnav a[aria-current]{text-decoration:underline;text-underline-offset:4px}
+/* on a computer the menu tucks away under the paper and slides up when the mouse reaches the bottom */
+@media (hover:hover){body.spread #secnav{transform:translateY(calc(100% - 9px));transition:transform .45s cubic-bezier(.2,.8,.2,1)}body.spread.navup #secnav,body.spread #secnav:focus-within{transform:none}}
 body.spread #ed{display:none}
 body.edmode #vp,body.edmode #secnav{display:none}
 body.edmode{overflow:auto;height:auto;background:#fff}
@@ -885,6 +887,8 @@ const smooth = v => v * v * (3 - 2 * v);
   }
   requestAnimationFrame(panTick);
 })();
+// bottom menu: show it when the mouse comes near the bottom edge
+window.addEventListener('mousemove', e => document.body.classList.toggle('navup', e.clientY > innerHeight - 70), { passive: true });
 // Escape steps back out of whatever is open
 window.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const st = comp.state;
   if (st.circle >= 0) comp.setState({ circle: -1 }); else if (st.photo) comp.setState({ photo: 0, zoom: 'gallery' });
