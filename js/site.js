@@ -2,22 +2,37 @@
   const tr = document.documentElement.lang === 'tr';
   // ---- sound: the same old-mouse click as the home page, with a switch that is remembered ----
   let muted = false; try { muted = localStorage.getItem('adrina-muted') === '1'; } catch (e) {}
-  let ac = null;
+  let ac = null, nb = null, out = null, pt = '';
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ctx = () => { if (!AC) return null; if (!ac) ac = new AC(); return ac; };
+  const play = () => {
+    const t = ac.currentTime;
+    if (!nb) { nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    if (!out) { const c = ac.createDynamicsCompressor(); c.threshold.value = -14; c.ratio.value = 6; c.connect(ac.destination); out = c; }
+    const bp = (at, fr, pk, du) => { const n = ac.createBufferSource(); n.buffer = nb;
+      const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.frequency.value = fr; f.Q.value = 3;
+      n.connect(f); f.connect(g); g.connect(out); g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(pk, at + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + du); n.start(at); n.stop(at + du + 0.05); };
+    bp(t, 2200, 0.45, 0.014); bp(t + 0.07, 1800, 0.25, 0.012);
+  };
+  let waking = false;
   const click = () => {
     if (muted) return;
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      if (!ac) ac = new AC(); if (ac.state === 'suspended') ac.resume();
-      const t = ac.currentTime;
-      const bp = (at, fr, pk, du) => { const n = ac.createBufferSource(), b = ac.createBuffer(1, Math.ceil(ac.sampleRate * (du + 0.05)), ac.sampleRate), d = b.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; n.buffer = b;
-        const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'bandpass'; f.frequency.value = fr; f.Q.value = 3;
-        n.connect(f); f.connect(g); g.connect(ac.destination); g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(pk, at + 0.002);
-        g.gain.exponentialRampToValueAtTime(0.0001, at + du); n.start(at); n.stop(at + du + 0.05); };
-      bp(t, 2200, 0.45, 0.014); bp(t + 0.07, 1800, 0.25, 0.012);
-    } catch (e) {}
+    try { const a = ctx(); if (!a) return;
+      // iPhone: wake the sound first, then play once it is running
+      if (a.state !== 'running') { if (!waking) { waking = true; a.resume().then(() => { waking = false; if (a.state === 'running') play(); }).catch(() => { waking = false; }); } return; }
+      play(); } catch (e) {}
   };
-  if (!window.__LINKS) document.addEventListener('pointerdown', click, true); // the home page plays its own sounds
+  // iPhone only allows sound to start inside a finished tap: unlock with one silent sample there
+  const unlock = () => { try { if (muted) return; const a = ctx(); if (!a || a.state === 'running') return;
+    const b = a.createBuffer(1, 1, 22050), s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(0); a.resume().catch(() => {}); } catch (e) {} };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') ac.resume().catch(() => {}); });
+  if (!window.__LINKS) { // the home page plays its own sounds
+    ['touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, true));
+    // a mouse clicks on press; a finger only on a real tap, so scrolling stays silent
+    document.addEventListener('pointerdown', e => { pt = e.pointerType; if (pt === 'mouse') click(); }, true);
+    document.addEventListener('click', () => { if (pt && pt !== 'mouse') click(); }, true);
+  }
   for (const b of document.querySelectorAll('.snd')) {
     const paint = () => { b.textContent = muted ? b.dataset.off : b.dataset.on; b.setAttribute('aria-pressed', String(!muted)); };
     paint();
