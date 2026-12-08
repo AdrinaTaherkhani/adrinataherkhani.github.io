@@ -35,7 +35,7 @@ LAYOUT the spread scales to fit the screen; on a phone the pages come one at a t
 html,body{margin:0;height:100%;background:#E9E9E9;overflow:hidden}
 body{font-family:'Bodoni Moda',Georgia,serif;-webkit-tap-highlight-color:transparent}
 #vp{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
-#stage{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 18px 60px rgba(17,17,17,.18)}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 18px 60px rgba(17,17,17,.18),0 2px 6px rgba(17,17,17,.08)}
 #pager{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:none;gap:6px;z-index:50;background:#111;padding:6px;border-radius:2px}
 #pager button{width:44px;height:36px;color:#fff;font:500 13px 'Bodoni Moda',serif;letter-spacing:.1em;opacity:.55}
 #pager button.on{opacity:1;text-decoration:underline;text-underline-offset:4px}
@@ -563,7 +563,7 @@ function render(){
   fit();
 }
 // fit the spread (or one page on a phone held upright) to the screen; PAN is the mouse-led offset added on top
-let FIT = { s:1, x:0, y:0 }; const PAN = { x:0, y:0 }, ZP = { x:0, y:0, tx:0, ty:0, key:'' };
+let FIT = { s:1, x:0, y:0 }, FITT = null; const PAN = { x:0, y:0 }, ZP = { x:0, y:0, tx:0, ty:0, key:'' };
 const placeStage = () => { stage.style.transform = 'translate(' + Math.round(FIT.x + PAN.x) + 'px,' + Math.round(FIT.y + PAN.y) + 'px) scale(' + FIT.s + ')'; };
 function fit(){
   const vw = window.innerWidth, vh = window.innerHeight;
@@ -572,9 +572,13 @@ function fit(){
   document.body.classList.toggle('edmode', ed); document.body.classList.toggle('spread', !ed);
   document.documentElement.style.overflow = ed ? 'auto' : 'hidden';
   if (ed) return;
-  const W = 1588, H = 1123, pad = Math.min(24, vw * 0.02), NAVH = 50;
-  const s = Math.min((vw - pad * 2) / W, (vh - pad - NAVH) / H);
-  FIT = { s, x: Math.round((vw - W * s) / 2), y: Math.round(Math.max(pad / 2, (vh - NAVH - H * s) / 2)) }; placeStage();
+  // the newspaper fills the screen like one held close; on a computer it may run a little past the top and bottom, and the mouse carries you there
+  const hov = matchMedia('(hover:hover)').matches, W = 1588, H = 1123, pad = hov ? 6 : Math.min(16, vw * 0.015), NAVH = hov ? 0 : 50;
+  const s = Math.min((vw - pad * 2) / W, ((vh - pad - NAVH) / H) * (hov && !document.body.classList.contains('zoomed') ? 1.16 : 1));
+  const y = (vh - NAVH - H * s) / 2;
+  // zoomed in, the paper eases back to fit the screen so the buttons stay in reach
+  FITT = { s, x: Math.round((vw - W * s) / 2), y: Math.round(y < 0 ? y : Math.max(pad / 2, y)) };
+  if (!FIT.on) { FIT = Object.assign({ on:1 }, FITT); placeStage(); }
 }
 window.addEventListener('resize', fit);
 
@@ -860,6 +864,7 @@ const smooth = v => v * v * (3 - 2 * v);
   if (hov && mIn) { const L = FIT.x, R = FIT.x + 1588 * FIT.s, T = FIT.y, B = FIT.y + 1123 * FIT.s, m = 8;
     const lo = Math.min(0, vw - m - R), hi = Math.max(0, m - L), loY = Math.min(0, vh - m - B), hiY = Math.max(0, m - T);
     tx = MX > 0.5 ? smooth((MX - 0.5) * 2) * lo : smooth((0.5 - MX) * 2) * hi; ty = MY > 0.5 ? smooth((MY - 0.5) * 2) * loY : smooth((0.5 - MY) * 2) * hiY; }
+  if (FITT) { FIT.s += (FITT.s - FIT.s) * 0.14; FIT.x += (FITT.x - FIT.x) * 0.14; FIT.y += (FITT.y - FIT.y) * 0.14; }
   PAN.x += (tx - PAN.x) * 0.1; PAN.y += (ty - PAN.y) * 0.1;
   if (document.body.classList.contains('spread')) placeStage();
   // zoomed: edge-steer across the enlarged sheet (sheet units), limited to its edges
