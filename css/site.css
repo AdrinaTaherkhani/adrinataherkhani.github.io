@@ -248,11 +248,20 @@ body.page .dots code{font:inherit;background:none;padding:0}
   text-align: center;
 }
 .jc-open{font-size:12px;letter-spacing:.18em;text-transform:uppercase}
-.jc:hover .jc-disc,.jc:focus-visible .jc-disc{transform:perspective(600px) rotateY(-14deg) rotate(-8deg) scale(1.04);box-shadow:0 16px 30px rgba(17,17,17,.18);background:#DCDCDC}
+/* each disc is a picture record: photo, grooves, black rim; the record turns under a fixed shine */
+.jc[data-i="0"] .jc-disc{--img:url(../img/disc1.jpg)}
+.jc[data-i="1"] .jc-disc{--img:url(../img/disc2.jpg)}
+.jc[data-i="2"] .jc-disc{--img:url(../img/disc3.jpg)}
+.jc-disc{position:relative;overflow:hidden;padding:12%;background:#111;color:#fff;box-shadow:0 10px 22px rgba(0,0,0,.26),0 2px 4px rgba(0,0,0,.2)}
+.jc-disc::before{content:'';position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 0 1.6px,rgba(0,0,0,.2) 1.6px 2.4px),radial-gradient(circle,rgba(0,0,0,.5) 0 42%,rgba(0,0,0,.18) 72%,rgba(0,0,0,.45) 100%),var(--img) center/cover;filter:grayscale(1) brightness(.8);box-shadow:inset 0 0 0 7px rgba(12,12,12,.92)}
+.jc:not(.mini) .jc-disc::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 25deg,transparent 0 7%,rgba(255,255,255,.24) 12%,transparent 18% 50%,rgba(255,255,255,.16) 62%,transparent 68%);mix-blend-mode:screen}
+.jc-t{position:relative;z-index:1;text-shadow:0 1px 8px rgba(0,0,0,.75)}
+.jc:hover .jc-disc,.jc:focus-visible .jc-disc{transform:scale(1.04);box-shadow:0 16px 30px rgba(0,0,0,.3),0 3px 6px rgba(0,0,0,.2)}
+.jc:not(.mini):hover .jc-disc::before,.jc:not(.mini):focus-visible .jc-disc::before{animation:discSpin 1.8s linear infinite}
 .post-head{display:flex;gap:18px;align-items:center}
 .jc.mini{width:auto;flex:none;padding:0}
 .jc.mini .jc-disc{width:84px;padding:0;position:relative}
-.jc.mini .jc-disc::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.jc.mini .jc-disc::after{content:'';position:relative;width:10px;height:10px;border-radius:50%;background:#fff}
 @keyframes discSpin{to{transform:rotate(360deg)}}
 .jc.mini:hover .jc-disc{animation:discSpin 1.6s cubic-bezier(.65,0,.35,1)}
 
