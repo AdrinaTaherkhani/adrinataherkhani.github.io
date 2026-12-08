@@ -57,7 +57,14 @@
       const img = lb.querySelector('img'); img.src = f.querySelector('img').src; img.alt = f.querySelector('img').alt;
       img.style.animation = 'none'; void img.offsetWidth; img.style.animation = '';
       lb.querySelector('.lb-c').textContent = f.querySelector('blockquote p').textContent + ' — ' + f.querySelector('blockquote footer').textContent; };
-    document.querySelectorAll('.enl').forEach(b => b.addEventListener('click', () => { show(+b.dataset.i); if (lb.showModal) lb.showModal(); else lb.setAttribute('open', ''); }));
+    // every photo whirls once, the tapped one last, then the photo opens
+    const all = document.querySelectorAll('.enl'); let busy = false;
+    all.forEach(b => b.addEventListener('click', () => { if (busy) return;
+      const go = () => { busy = false; all.forEach(x => x.classList.remove('whirl')); show(+b.dataset.i); if (lb.showModal) lb.showModal(); else lb.setAttribute('open', ''); };
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
+      busy = true; const others = [...all].filter(x => x !== b);
+      others.concat(b).forEach((x, i) => { x.classList.remove('whirl'); void x.offsetWidth; x.style.animationDelay = (i * 70) + 'ms'; x.classList.add('whirl'); });
+      setTimeout(go, 70 * others.length + 620); }));
     lb.querySelector('.lb-x').addEventListener('click', () => lb.close());
     lb.querySelector('.lb-p').addEventListener('click', () => show(cur - 1));
     lb.querySelector('.lb-n').addEventListener('click', () => show(cur + 1));
