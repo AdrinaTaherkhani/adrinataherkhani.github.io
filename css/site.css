@@ -308,3 +308,27 @@ body.page .dots code{font:inherit;background:none;padding:0}
 .bigc{transform-origin:50% 62%}
 .bigc:hover{animation:cshake 1.5s cubic-bezier(.36,.07,.19,.97) infinite}
 @media (prefers-reduced-motion:reduce){.bigc:hover,.bigC:hover{animation:none}}
+/* ---- letter: a writing sheet that unfolds over the home page newspaper ---- */
+.letter{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;perspective:1400px}
+.letter[hidden]{display:none}
+.lt-back{position:absolute;inset:0;background:rgba(255,255,255,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .35s}
+.lt-card{position:relative;width:min(560px,100%);max-height:calc(100vh - 40px);overflow:auto;box-sizing:border-box;background:#FBFBF9;color:#111;font-family:'Bodoni Moda',serif;padding:34px 40px 30px;box-shadow:0 30px 80px rgba(17,17,17,.28),0 0 0 1px #111;transform-origin:50% 0;transform:rotateX(-75deg) translateY(-30px);opacity:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .35s}
+.letter.on .lt-back{opacity:1}
+.letter.on .lt-card{transform:none;opacity:1}
+.lt-k{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;font-weight:600}
+.lt-k i{flex:1;height:4px;border-top:1px solid #111;border-bottom:1px solid #111}
+.lt-h{font-weight:400;font-size:40px;line-height:1.05;margin:14px 0 6px}
+.lt-d{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#555;margin:0 0 6px;padding-bottom:12px;border-bottom:2px solid #111}
+.lt-card label{display:block;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#555;margin-top:14px}
+.lt-card input,.lt-card textarea{display:block;width:100%;box-sizing:border-box;border:0;border-bottom:1px solid #111;border-radius:0;background:transparent;font:17px/1.4 'Bodoni Moda',serif;color:#111;padding:6px 0}
+.lt-card textarea{resize:vertical;min-height:140px;line-height:28px;background-image:repeating-linear-gradient(transparent 0 27px,#d9d9d9 27px 28px)}
+.lt-card input:focus,.lt-card textarea:focus{outline:none;box-shadow:0 1px 0 #111}
+.lt-card label.lt-dear{font-size:20px;letter-spacing:0;text-transform:none;color:#111;margin-top:22px}
+.lt-err{display:block;min-height:15px;font-size:11px;color:#111}
+.lt-row{display:flex;justify-content:flex-end;margin-top:16px}
+.lt-send{background:#111;color:#fff;border:0;padding:12px 20px;font:500 12px 'Bodoni Moda',serif;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.lt-send:hover,.lt-send:focus-visible{background:#3a3a3a}
+.lt-x{position:absolute;right:16px;top:14px;background:none;border:0;color:#111;font:500 10px 'Bodoni Moda',serif;letter-spacing:.18em;text-transform:uppercase;cursor:pointer}
+.lt-st{font-size:13px;line-height:1.4;margin:12px 0 0}
+@media (max-width:520px){.lt-card{padding:28px 22px 24px}.lt-h{font-size:32px}}
+@media (prefers-reduced-motion:reduce){.lt-card,.lt-back{transition:none}}
