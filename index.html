@@ -80,6 +80,10 @@ body.spread:not(.zoomed) .zz:hover{box-shadow:inset 0 0 0 1px rgba(17,17,17,.28)
 /* zoomed in: the edges of the screen soften so the eye stays on the part in focus */
 body.spread::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 58%,rgba(20,20,20,.16) 100%);opacity:0;transition:opacity .9s}
 body.spread.zoomed::after{opacity:1}
+/* gallery whirl: while the photos spin past they move fast and straight, slightly blurred */
+body.gwhirl [data-card]{transition:transform 140ms linear,opacity 140ms linear!important}
+[data-card] img{transition:filter .3s}
+body.gwhirl [data-card] img{filter:blur(2px)}
 /* projects: lift + image push on hover, cards rise in when the part is zoomed, pop-up flips up */
 .pc{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 .pc:hover{transform:translateY(-7px)}
@@ -367,7 +371,7 @@ em,cite{font-style:normal}</style>
       <div onClick="{{close}}" style="position:absolute;inset:0;background:rgba(255,255,255,0.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)"></div>
       <div onMouseMove="{{tiltMove}}" onMouseLeave="{{tiltEnd}}" style="position:absolute;left:0;right:0;top:170px;height:430px;perspective:1000px">
         <sc-for list="{{cards}}" as="p" hint-placeholder-count="4">
-          <div style="position:absolute;left:50%;top:0;width:420px;height:430px;margin-left:-210px;transform:{{p.t}};opacity:{{p.o}};z-index:{{p.z}};transition:transform 650ms cubic-bezier(.65,0,.35,1),opacity 650ms">
+          <div data-card style="position:absolute;left:50%;top:0;width:420px;height:430px;margin-left:-210px;transform:{{p.t}};opacity:{{p.o}};z-index:{{p.z}};transition:transform 650ms cubic-bezier(.65,0,.35,1),opacity 650ms">
             <div style="width:100%;height:100%;box-shadow:0 30px 60px rgba(17,17,17,0.24);background:#111111;overflow:hidden"><img src="{{p.img}}" alt="Photograph {{p.n}}" style="display:block;width:100%;height:100%;object-fit:cover"></div><div style="position:absolute;left:6%;right:6%;bottom:-38px;height:30px;background:radial-gradient(ellipse at center,rgba(17,17,17,0.32),rgba(17,17,17,0) 70%);filter:blur(5px)"></div>
           </div>
         </sc-for>
@@ -662,6 +666,21 @@ class Component extends DCLogic {
       k.start(t + 0.33); k.stop(t + 0.42);
     } catch (e) {}
   }
+  // gallery: the photographs whirl past once, quickly, then land on the one that was tapped
+  spinTo(q){
+    if (this._spinning) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.setState({ photo:q, zoom:'page2' }); return; }
+    this._spinning = true; const seq = [1, 2, 3].map(i => ((q - 1 + i) % 4) + 1), STEP = 140;
+    document.body.classList.add('gwhirl'); this.setState({ photo: seq[0], zoom:'page2' });
+    seq.slice(1).forEach((p, i) => setTimeout(() => { this.tick(); this.setState({ photo:p }); }, STEP * (i + 1)));
+    setTimeout(() => { document.body.classList.remove('gwhirl'); this.tick(); this.setState({ photo:q }); }, STEP * seq.length);
+    setTimeout(() => { this._spinning = false; }, STEP * seq.length + 700);
+  }
+  // a tiny dry tick for each photo that passes
+  tick(){ if (this.state.muted || !this._ac || this._ac.state !== 'running') return;
+    try { const ac = this._ac, t = ac.currentTime, n = this.noiseSrc(ac), f = ac.createBiquadFilter(), g = ac.createGain();
+      f.type = 'bandpass'; f.frequency.value = 3200; f.Q.value = 4; n.connect(f); f.connect(g); g.connect(this.out(ac));
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.16, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.025); n.start(t); n.stop(t + 0.04); } catch (e) {} }
   // one shared output with a soft limiter, so taps never crackle or clip on small phone speakers
   out(ac){ if (!this._out) { const c = ac.createDynamicsCompressor(); c.threshold.value = -14; c.knee.value = 8; c.ratio.value = 6; c.attack.value = 0.002; c.release.value = 0.12;
       const g = ac.createGain(); g.gain.value = 0.9; g.connect(c); c.connect(ac.destination); this._out = g; } return this._out; }
@@ -792,7 +811,7 @@ class Component extends DCLogic {
         t: 'translateX(' + (d*350) + 'px) translateZ(' + (-a*330) + 'px) rotateY(' + (-d*52) + 'deg)' + (d === 0 ? ' rotateX(' + (st.ty || 0) + 'deg) rotateY(' + (st.tx || 0) + 'deg)' : ''),
         o: a > 1 ? 0 : (a === 1 ? 0.75 : 1), z: 10 - a };
     });
-    const op = (q) => g('gallery', () => this.setState({ photo:q, zoom:'page2' }));
+    const op = (q) => g('gallery', () => this.spinTo(q));
     const step = (s) => () => this.setState({ photo: ((this.state.photo - 1 + s + 4) % 4) + 1 });
     const QQ = { en: [['Seeing comes before words.', 'Berger, Ways of Seeing'], ['Beauty will save the world.', 'Dostoevsky, The Idiot'], ['A book must be the axe for the frozen sea within us.', 'Kafka, letter to Oskar Pollak, 1904'], ['Life is paradise, and we are all in paradise, but we won\'t see it.', 'Dostoevsky, The Brothers Karamazov']],
       tr: [['Görmek, sözcüklerden önce gelir.', 'John Berger, Görme Biçimleri'], ['Güzellik dünyayı kurtaracak.', 'Dostoyevski, Budala'], ['Bir kitap, içimizdeki donmuş denizin baltası olmalıdır.', 'Franz Kafka, Oskar Pollak\'a mektup, 1904'], ['Hayat bir cennettir ve hepimiz cennetteyiz, ama görmek istemiyoruz.', 'Dostoyevski, Karamazov Kardeşler']] }[lg];
