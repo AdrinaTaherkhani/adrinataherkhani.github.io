@@ -176,4 +176,40 @@
     addEventListener('keydown', e => { if (jr.hidden) return; if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') turn(1); if (e.key === 'ArrowLeft') turn(-1); });
     addEventListener('resize', () => { if (!jr.hidden) size(); });
   }
+
+  // ---- letter: on the home page, tapping the contact column (not the address links) opens a letter to write ----
+  if (window.__LINKS && document.getElementById('tpl')) {
+    const TO = 'adrinataherkhani2008@gmail.com';
+    const T = tr ? { k:'Yazışma', h:'Adrina’ya bir mektup', d:'Antalya', n:'Ad soyad', m:'E-posta', s:'Konu', dear:'Sevgili Adrina,', send:'Mektubu gönder →', close:'Kapat ✕', e1:'Adınızı yazın.', e2:'Geçerli bir e-posta adresi yazın.', e3:'Mesajınızı yazın.', ok:'E-posta uygulamanız mektup hazır şekilde açılmalı. Açılmazsa doğrudan ' + TO + ' adresine yazabilirsiniz.', subj:'Web sitesinden bir mektup' }
+                 : { k:'Correspondence', h:'A letter to Adrina', d:'Antalya', n:'Full name', m:'E-mail', s:'Subject', dear:'Dear Adrina,', send:'Send the letter →', close:'Close ✕', e1:'Enter your name.', e2:'Enter a valid e-mail address.', e3:'Write your message.', ok:'Your e-mail app should open with the letter ready. If it does not, write directly to ' + TO + '.', subj:'A letter from the website' };
+    const date = new Date().toLocaleDateString(tr ? 'tr-TR' : 'en-GB', { day:'numeric', month:'long', year:'numeric' });
+    const box = document.createElement('div'); box.className = 'letter'; box.hidden = true;
+    box.innerHTML = '<div class="lt-back"></div><form class="lt-card" role="dialog" aria-modal="true" aria-labelledby="lt-h" novalidate>'
+      + '<button type="button" class="lt-x">' + T.close + '</button><div class="lt-k"><span>' + T.k + '</span><i></i></div>'
+      + '<h2 class="lt-h" id="lt-h">' + T.h + '</h2><p class="lt-d">' + T.d + ' · ' + date + '</p>'
+      + '<label for="lt-n">' + T.n + '</label><input id="lt-n" name="name" autocomplete="name" required><span class="lt-err" id="lt-en"></span>'
+      + '<label for="lt-m">' + T.m + '</label><input id="lt-m" name="email" type="email" autocomplete="email" required><span class="lt-err" id="lt-em"></span>'
+      + '<label for="lt-s">' + T.s + '</label><input id="lt-s" name="subject">'
+      + '<label for="lt-x" class="lt-dear">' + T.dear + '</label><textarea id="lt-x" name="message" rows="5" required></textarea><span class="lt-err" id="lt-ex"></span>'
+      + '<div class="lt-row"><button type="submit" class="lt-send">' + T.send + '</button></div><p class="lt-st" role="status"></p></form>';
+    document.body.appendChild(box);
+    const form = box.querySelector('form'), st = box.querySelector('.lt-st'); let back = null;
+    const open = () => { back = document.activeElement; st.textContent = ''; box.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('on'))); setTimeout(() => form.name.focus({ preventScroll:true }), 300); };
+    const close = () => { box.classList.remove('on'); setTimeout(() => { box.hidden = true; }, 380); if (back && back.focus) back.focus({ preventScroll:true }); };
+    box.querySelector('.lt-back').addEventListener('click', close);
+    box.querySelector('.lt-x').addEventListener('click', close);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) { e.stopImmediatePropagation(); close(); } }, true);
+    form.querySelectorAll('input,textarea').forEach(el => el.addEventListener('input', () => { const s = box.querySelector('#lt-e' + el.id.slice(3)); if (s) s.textContent = ''; }));
+    form.addEventListener('submit', e => { e.preventDefault();
+      const n = form.name.value.trim(), m = form.email.value.trim(), s = form.subject.value.trim(), x = form.message.value.trim(); let first = null;
+      const err = (id, msg, el) => { box.querySelector('#lt-e' + id).textContent = msg; first = first || el; };
+      if (!n) err('n', T.e1, form.name); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) err('m', T.e2, form.email); if (!x) err('x', T.e3, form.message);
+      if (first) { first.focus(); return; }
+      location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(s || T.subj) + '&body=' + encodeURIComponent(T.dear + '\n\n' + x + '\n\n— ' + n + ' (' + m + ')');
+      st.textContent = T.ok; });
+    // the whole contact column is the way in; only the e-mail, GitHub and Instagram links keep their own job
+    document.addEventListener('click', e => { const z = e.target.closest && e.target.closest('.zc'); if (!z) return;
+      const a = e.target.closest('a'); if (a && !a.classList.contains('zc-cta')) return;
+      e.preventDefault(); e.stopPropagation(); open(); }, true);
+  }
 }
