@@ -351,7 +351,7 @@ em,cite{font-style:normal}</style>
     </div>
 
     <!-- CONTACT -->
-    <div class="zz" onClick="{{zContact}}" role="button" aria-label="Zoom into Contact" style="cursor:zoom-in;flex:1;position:relative;color:#111111;display:block;overflow:hidden">
+    <div class="zz zc" onClick="{{zContact}}" role="button" aria-label="{{L_cta}}" style="cursor:pointer;flex:1;position:relative;color:#111111;display:block;overflow:hidden">
       <div style="position:absolute;left:22px;top:14px;right:0;display:flex;justify-content:space-between;align-items:baseline">
         <span style="font-family:'Bodoni Moda',serif;font-size:11.5px;letter-spacing:0.22em;text-transform:uppercase;font-weight:600;color:#111111">{{L_contact}}</span>
         <span style="font-family:'Bodoni Moda',serif;font-style:normal;font-size:14px">{{L_corr}}</span>
@@ -366,7 +366,7 @@ em,cite{font-style:normal}</style>
           <span style="font-size:8.5px;letter-spacing:0.16em;text-transform:uppercase;color:#555555;padding-top:2px">Instagram</span><a href="https://www.instagram.com/adriixvva/" target="_blank" rel="noopener">@adriixvva</a>
         </div>
         <div style="height:1px;background:#111111"></div>
-        <a href="{{contactHref}}" aria-label="{{L_cta}}" style="align-self:flex-start;font-family:'Bodoni Moda',serif;font-style:normal;font-size:16px;color:#111111;border-bottom:1px solid #111111;padding-bottom:2px">{{L_cta}}</a>
+        <a href="{{contactHref}}" class="zc-cta" aria-label="{{L_cta}}" style="align-self:flex-start;font-family:'Bodoni Moda',serif;font-style:normal;font-size:16px;color:#111111;border-bottom:1px solid #111111;padding-bottom:2px">{{L_cta}}</a>
             </div>
     </div>
     <div style="position:absolute;left:0;right:0;bottom:20px;display:flex;justify-content:center">
@@ -874,9 +874,10 @@ window.addEventListener('touchend', e => { if (sx === null) return; const dx = e
 // zoom tag: follows the pointer over any part that can be zoomed
 const zcur = document.createElement('div'); zcur.id = 'zcur'; zcur.setAttribute('aria-hidden', 'true'); document.body.appendChild(zcur);
 window.addEventListener('mousemove', e => { zcur.style.setProperty('--cx', e.clientX + 'px'); zcur.style.setProperty('--cy', e.clientY + 'px');
-  const on = !document.body.classList.contains('zoomed') && document.body.classList.contains('spread') && !!(e.target.closest && e.target.closest('.zz'));
+  const over = e.target.closest && e.target.closest('.zz'), inLink = e.target.closest && e.target.closest('a:not(.zc-cta)'), letter = over && over.classList.contains('zc');
+  const on = document.body.classList.contains('spread') && !!over && (letter ? !inLink : !document.body.classList.contains('zoomed'));
   const tr = document.documentElement.lang === 'tr', hint = document.body.classList.contains('zoomed') && Date.now() < (window.__zHint || 0);
-  if (on) zcur.textContent = tr ? 'Yakınlaştır + · kaydır' : 'Zoom in + · or scroll';
+  if (on) zcur.textContent = letter ? (tr ? 'Bana yaz ✉' : 'Write to me ✉') : (tr ? 'Yakınlaştır + · kaydır' : 'Zoom in + · or scroll');
   else if (hint) zcur.textContent = tr ? 'Uzaklaştırmak için aşağı kaydır −' : 'Scroll down or double-click to zoom out −';
   zcur.classList.toggle('on', on || hint); });
 document.addEventListener('mouseleave', () => zcur.classList.remove('on'));
@@ -948,7 +949,7 @@ function stepBack(){ const st = comp.state;
 window.addEventListener('keydown', e => { if (e.key === 'Escape') stepBack(); });
 // mouse wheel: scroll up over a part to zoom into it, scroll down to step back out
 let wAcc = 0, wLast = 0, wLock = 0;
-window.addEventListener('wheel', e => { if (!document.body.classList.contains('spread')) return; const now = Date.now();
+window.addEventListener('wheel', e => { if (!document.body.classList.contains('spread') || (e.target.closest && e.target.closest('.letter'))) return; const now = Date.now();
   if (now < wLock) { e.preventDefault(); return; }
   if (now - wLast > 250) wAcc = 0; wLast = now; wAcc += e.deltaY; if (Math.abs(wAcc) < 50) return;
   const dir = Math.sign(wAcc); wAcc = 0;
@@ -956,7 +957,7 @@ window.addEventListener('wheel', e => { if (!document.body.classList.contains('s
   else if (!comp.state.zoom) { const z = e.target.closest && e.target.closest('.zz'); if (z) { wLock = now + 850; e.preventDefault(); z.click(); } } }, { passive: false });
 // double-click any empty spot to zoom back out
 window.addEventListener('dblclick', e => { if (!document.body.classList.contains('spread') || !comp.state.zoom) return;
-  if (e.target.closest && e.target.closest('a,button,input,textarea')) return; stepBack(); });
+  if (e.target.closest && e.target.closest('a,button,input,textarea,.letter')) return; stepBack(); });
 // CV: inside Claude the page saves through the platform; anywhere else the plain link downloads the file
 (async () => { try { if (!window.claude || !window.claude.use) return; const dl = await window.claude.use('downloads'); if (!dl) return;
   window.__cvSave = async () => { try { const r = await fetch('../cv.pdf'); const blob = await r.blob();
