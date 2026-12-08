@@ -588,6 +588,13 @@ class Component extends DCLogic {
       }
       this._down = () => this.sound();
       document.addEventListener('pointerdown', this._down, true);
+      // iPhone only lets sound start inside a finished tap (touchend / click): play one silent sample there to unlock it
+      this._unlock = () => { try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC || this.state.muted) return;
+        if (!this._ac) this._ac = new AC(); const ac = this._ac; if (ac.state === 'running') return;
+        const b = ac.createBuffer(1, 1, 22050), s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(0); ac.resume().catch(() => {}); } catch (e) {} };
+      ['touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, this._unlock, true));
+      // after a call, the lock screen or another app, wake the sound again
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && this._ac && this._ac.state !== 'running') this._ac.resume().catch(() => {}); });
     } catch (e) {}
   }
   componentWillUnmount(){ try { document.removeEventListener('pointerdown', this._down, true); } catch (e) {} }
@@ -597,7 +604,9 @@ class Component extends DCLogic {
     try {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       if (!this._ac) this._ac = new AC();
-      const ac = this._ac; if (ac.state === 'suspended') ac.resume();
+      const ac = this._ac;
+      // iPhone keeps the sound engine asleep until a real tap: wake it first, then play once it is awake
+      if (ac.state !== 'running') { if (!this._waking) { this._waking = true; ac.resume().then(() => { this._waking = false; if (ac.state === 'running') this.sound(); }).catch(() => { this._waking = false; }); } return; }
       const t = ac.currentTime;
       const noise = (len) => { const b = ac.createBuffer(1, Math.ceil(ac.sampleRate*len), ac.sampleRate), d = b.getChannelData(0);
         for (let i = 0; i < d.length; i++) d[i] = Math.random()*2-1; const s = ac.createBufferSource(); s.buffer = b; return s; };
@@ -626,7 +635,7 @@ class Component extends DCLogic {
     if (this.state.muted) return;
     try {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC || !this._ac) return;
-      const ac = this._ac; if (ac.state === 'suspended') ac.resume();
+      const ac = this._ac; if (ac.state !== 'running') { ac.resume().catch(() => {}); return; }
       const t = ac.currentTime + 0.03;
       const mk = (len) => { const b = ac.createBuffer(1, Math.ceil(ac.sampleRate*len), ac.sampleRate), d = b.getChannelData(0);
         for (let i = 0; i < d.length; i++) d[i] = Math.random()*2-1; const s = ac.createBufferSource(); s.buffer = b; return s; };
