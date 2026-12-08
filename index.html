@@ -81,9 +81,10 @@ body.spread:not(.zoomed) .zz:hover{box-shadow:inset 0 0 0 1px rgba(17,17,17,.28)
 body.spread::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 58%,rgba(20,20,20,.16) 100%);opacity:0;transition:opacity .9s}
 body.spread.zoomed::after{opacity:1}
 /* gallery whirl: while the photos spin past they move fast and straight, slightly blurred */
-body.gwhirl [data-card]{transition:transform 140ms linear,opacity 140ms linear!important}
-[data-card] img{transition:filter .3s}
-body.gwhirl [data-card] img{filter:blur(2px)}
+body.gwhirl [data-card]{transition:transform 75ms linear,opacity 75ms linear!important}
+body.gland [data-card]{transition:transform 420ms cubic-bezier(.2,.8,.2,1),opacity 300ms!important}
+[data-card] img{transition:filter .2s}
+body.gwhirl [data-card] img{filter:blur(1px)}
 /* records can be grabbed and turned by hand; holding one stops it like a hand on vinyl */
 .vy{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .vy.grab{cursor:grabbing}
@@ -674,11 +675,11 @@ class Component extends DCLogic {
   spinTo(q){
     if (this._spinning) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.setState({ photo:q, zoom:'page2' }); return; }
-    this._spinning = true; const seq = [1, 2, 3].map(i => ((q - 1 + i) % 4) + 1), STEP = 140;
+    this._spinning = true; const seq = [1, 2, 3].map(i => ((q - 1 + i) % 4) + 1), STEP = 75;
     document.body.classList.add('gwhirl'); this.setState({ photo: seq[0], zoom:'page2' });
-    seq.slice(1).forEach((p, i) => setTimeout(() => { this.tick(); this.setState({ photo:p }); }, STEP * (i + 1)));
-    setTimeout(() => { document.body.classList.remove('gwhirl'); this.tick(); this.setState({ photo:q }); }, STEP * seq.length);
-    setTimeout(() => { this._spinning = false; }, STEP * seq.length + 700);
+    seq.slice(1).forEach((p, i) => setTimeout(() => this.setState({ photo:p }), STEP * (i + 1)));
+    setTimeout(() => { document.body.classList.remove('gwhirl'); document.body.classList.add('gland'); this.tick(); this.setState({ photo:q }); }, STEP * seq.length);
+    setTimeout(() => { document.body.classList.remove('gland'); this._spinning = false; }, STEP * seq.length + 450);
   }
   // a tiny dry tick for each photo that passes
   tick(){ if (this.state.muted || !this._ac || this._ac.state !== 'running') return;
