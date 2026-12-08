@@ -303,3 +303,8 @@ body.page .dots code{font:inherit;background:none;padding:0}
 .cblock .addr dl{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:12px 0;font-size:17px;gap:8px 14px}
 .contact{display:grid;gap:10px 48px}
 @media (min-width:1024px){.contact{grid-template-columns:1.25fr 1fr;align-items:start}.cform{padding-top:40px}}
+/* the big C shakes a little under the mouse (contact pages and home page) */
+@keyframes cshake{0%,45%,100%{transform:none}6%{transform:translate(-3px,1px) rotate(-1.2deg)}12%{transform:translate(3px,-1px) rotate(1deg)}18%{transform:translate(-2px,1px) rotate(-.7deg)}26%{transform:translate(2px,0) rotate(.5deg)}34%{transform:translate(-1px,0) rotate(-.25deg)}}
+.bigc{transform-origin:50% 62%}
+.bigc:hover{animation:cshake 1.5s cubic-bezier(.36,.07,.19,.97) infinite}
+@media (prefers-reduced-motion:reduce){.bigc:hover,.bigC:hover{animation:none}}
