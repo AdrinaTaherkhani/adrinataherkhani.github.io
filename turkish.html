@@ -895,6 +895,14 @@ function stepBack(){ const st = comp.state;
   else if (st.proj) comp.setState({ proj: 0 }); else if (st.zoom) comp.setState({ zoom: '', proj: 0 }); else return false;
   return true; }
 window.addEventListener('keydown', e => { if (e.key === 'Escape') stepBack(); });
+// mouse wheel: scroll up over a part to zoom into it, scroll down to step back out
+let wAcc = 0, wLast = 0, wLock = 0;
+window.addEventListener('wheel', e => { if (!document.body.classList.contains('spread')) return; const now = Date.now();
+  if (now < wLock) { e.preventDefault(); return; }
+  if (now - wLast > 250) wAcc = 0; wLast = now; wAcc += e.deltaY; if (Math.abs(wAcc) < 50) return;
+  const dir = Math.sign(wAcc); wAcc = 0;
+  if (dir > 0) { if (stepBack()) { wLock = now + 850; e.preventDefault(); } }
+  else if (!comp.state.zoom) { const z = e.target.closest && e.target.closest('.zz'); if (z) { wLock = now + 850; e.preventDefault(); z.click(); } } }, { passive: false });
 // double-click any empty spot to zoom back out
 window.addEventListener('dblclick', e => { if (!document.body.classList.contains('spread') || !comp.state.zoom) return;
   if (e.target.closest && e.target.closest('a,button,input,textarea')) return; stepBack(); });
