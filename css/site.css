@@ -94,7 +94,7 @@ body.page pre code{background:none;color:inherit;padding:0;font-size:14px}
 .ints li{margin:0 0 6px;break-inside:avoid}
 
 /* ---------- projects ---------- */
-.proj{display:grid;gap:18px;border-top:1px solid var(--ink);padding:26px 0;scroll-margin-top:16px}
+.proj{display:grid;gap:18px;padding:26px 0;scroll-margin-top:16px}
 .proj figure{margin:0;overflow:hidden;background:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .proj img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
 .proj#project-1 figure{background:#fff}
