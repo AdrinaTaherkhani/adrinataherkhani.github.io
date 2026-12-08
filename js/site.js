@@ -212,4 +212,22 @@
       const a = e.target.closest('a'); if (a && !a.classList.contains('zc-cta')) return;
       e.preventDefault(); e.stopPropagation(); open(); }, true);
   }
+
+  // ---- blog records: grab one and turn it by hand; it coasts on after you let go ----
+  {
+    let d = null, block = false;
+    const ang = (e, r) => Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+    document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && !matchMedia('(hover:hover)').matches) return;
+      const b = e.target.closest && e.target.closest('.jc:not(.mini)'), disc = b && b.querySelector('.jc-disc'); if (!disc) return;
+      cancelAnimationFrame(disc._raf); const r = disc.getBoundingClientRect(); disc._rot = disc._rot || 0;
+      d = { b, disc, r, a: ang(e, r), moved: 0, vel: 0, t: performance.now() }; });
+    window.addEventListener('pointermove', e => { if (!d) return; const a = ang(e, d.r); let da = a - d.a; if (da > 180) da -= 360; if (da < -180) da += 360;
+      d.a = a; d.disc._rot += da; d.moved += Math.abs(da); const now = performance.now(); d.vel = da * 16 / Math.max(8, now - d.t); d.t = now;
+      d.disc.style.setProperty('--spin', d.disc._rot.toFixed(1) + 'deg'); if (d.moved > 6) d.b.classList.add('grab'); }, { passive: true });
+    const end = () => { if (!d) return; const { b, disc } = d; let vel = performance.now() - d.t > 90 ? 0 : d.vel; block = d.moved > 6; b.classList.remove('grab'); d = null;
+      (function coast(){ if (Math.abs(vel) < 0.04) return; disc._rot += vel; vel *= 0.955; disc.style.setProperty('--spin', disc._rot.toFixed(1) + 'deg'); disc._raf = requestAnimationFrame(coast); })(); };
+    window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+    // a turn is not a tap: after turning a record, do not open it
+    document.addEventListener('click', e => { if (block && e.target.closest && e.target.closest('.jc')) { e.preventDefault(); e.stopImmediatePropagation(); } block = false; }, true);
+  }
 }
