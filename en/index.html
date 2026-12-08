@@ -71,6 +71,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 @keyframes vySpin{to{transform:rotate(360deg)}}
 .vy:hover{transform:scale(1.035);box-shadow:0 16px 30px rgba(0,0,0,.32),0 3px 6px rgba(0,0,0,.22)}
 .vy:hover .vy-disc{animation:vySpin 1.8s linear infinite;filter:grayscale(1) contrast(1.08) brightness(.9)}
+/* zoom: each part answers the cursor before it is tapped, and a small tag follows the pointer */
+body.spread:not(.zoomed) .zz{transition:box-shadow .35s,background-color .35s}
+body.spread:not(.zoomed) .zz:hover{box-shadow:inset 0 0 0 1px rgba(17,17,17,.28);background-color:rgba(17,17,17,.018)}
+#zcur{position:fixed;left:0;top:0;z-index:90;pointer-events:none;padding:7px 11px;background:#111111;color:#FFFFFF;font:500 10px 'Bodoni Moda',serif;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;opacity:0;transform:translate(calc(var(--cx,0px) + 18px),calc(var(--cy,0px) + 18px)) scale(.6);transform-origin:0 0;transition:opacity .25s,transform .18s cubic-bezier(.2,.8,.2,1)}
+#zcur.on{opacity:1;transform:translate(calc(var(--cx,0px) + 18px),calc(var(--cy,0px) + 18px)) scale(1)}
+@media (hover:none){#zcur{display:none}}
 /* projects: lift + image push on hover, cards rise in when the part is zoomed, pop-up flips up */
 .pc{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 .pc:hover{transform:translateY(-7px)}
@@ -118,7 +124,7 @@ em,cite{font-style:normal}</style>
 <div class="p1open" style="width:794px;height:1123px;box-sizing:border-box;background:#FFFFFF;color:#111111;display:flex;font-family:'Bodoni Moda',serif;position:relative;overflow:hidden">
 
 <!-- ABOUT: full-height column -->
-<div onClick="{{zAbout}}" role="button" aria-label="Zoom into About" style="cursor:zoom-in;width:196px;flex:none;height:1123px;box-sizing:border-box;background:#F3F3F3;border-right:1px solid #111111;padding:30px 18px 24px;display:flex;flex-direction:column;gap:13px;color:#111111">
+<div class="zz" onClick="{{zAbout}}" role="button" aria-label="Zoom into About" style="cursor:zoom-in;width:196px;flex:none;height:1123px;box-sizing:border-box;background:#F3F3F3;border-right:1px solid #111111;padding:30px 18px 24px;display:flex;flex-direction:column;gap:13px;color:#111111">
   <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-family:'Bodoni Moda',serif;font-size:11px;letter-spacing:0.13em;text-transform:uppercase">
     <span style="font-weight:500;white-space:nowrap">§ {{L_about}}</span><span style="white-space:nowrap">{{L_col}}</span>
   </div>
@@ -183,7 +189,7 @@ em,cite{font-style:normal}</style>
   <div style="height:1px;background:#111111"></div>
 
   <!-- FEATURE -->
-  <div onClick="{{zFeature}}" style="cursor:zoom-in;position:relative;flex:1;min-height:0;color:#111111">
+  <div class="zz" onClick="{{zFeature}}" style="cursor:zoom-in;position:relative;flex:1;min-height:0;color:#111111">
     <div style="position:absolute;left:0;right:0;top:12px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center">
       <h2 style="margin:0;font-family:'Bodoni Moda',serif;font-style:normal;font-weight:400;font-size:28px;line-height:1.1">{{L_ftitle}}</h2>
       <p style="margin:0;font-size:12.5px;font-style:normal;color:#333333">{{L_fopen}}</p>
@@ -216,7 +222,7 @@ em,cite{font-style:normal}</style>
     <span style="flex:1;height:2px;border-top:1px solid #111111;border-bottom:1px solid #111111"></span>
     <button onClick="{{zProjects}}" style="font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;cursor:zoom-in">{{L_three}}</button>
   </div>
-  <div onClick="{{zProjects}}" style="display:flex;gap:16px;align-items:flex-start;cursor:zoom-in">
+  <div class="zz" onClick="{{zProjects}}" style="display:flex;gap:16px;align-items:flex-start;cursor:zoom-in">
     <button onClick="{{p1}}" class="pc {{projCls}}" aria-label="Project 01" style="animation-delay:.05s;width:250px;color:#111111;display:flex;flex-direction:column;gap:5px">
       <div style="height:132px;box-sizing:border-box;background:#111111;box-shadow:0 0 0 1px #111111;overflow:hidden"><img src="../img/project1.jpg" alt="Reference image 1" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center 40%"></div>
       <div style="display:flex;gap:8px;align-items:baseline"><span style="font-family:'Bodoni Moda',serif;font-size:20px">01</span><span style="font-family:'Bodoni Moda',serif;font-size:18px;line-height:1.1">{{P0_t}}</span></div>
@@ -283,7 +289,7 @@ em,cite{font-style:normal}</style>
     <span style="flex:1;height:2px;border-top:1px solid #111111;border-bottom:1px solid #111111"></span>
     <span onClick="{{zGallery}}" style="cursor:zoom-in;font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:0.12em;text-transform:uppercase">{{L_galhint}}</span>
   </div>
-  <div onClick="{{zGallery}}" style="position:relative;height:262px;flex:none;cursor:zoom-in">
+  <div class="zz" onClick="{{zGallery}}" style="position:relative;height:262px;flex:none;cursor:zoom-in">
     <button onClick="{{open1}}" class="gc {{galCls}}" aria-label="Enlarge photograph 1" style="animation-delay:.05s;position: absolute; left: 0; top: 0; width: 218px; text-align: left; height: 215px">
       <span style="display:block;height:186px;overflow:hidden;background:#111111;box-shadow:0 0 0 1px #111111"><img src="../img/gallery1.jpg" alt="Photograph 1" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center 30%"></span>
       <span style="display:block;margin-top:6px;font-style:normal;font-size:11px;line-height:1.35">“{{q1_t}}”</span><span style="display:block;margin-top:3px;font-size:8px;letter-spacing:0.12em;text-transform:uppercase;color:#555555;line-height:1.35">{{q1_by}}</span>
@@ -305,7 +311,7 @@ em,cite{font-style:normal}</style>
   <div style="height:1px;background:#111111;margin-top:8px"></div><div style="flex:1;min-height:0;display:flex">
 
     <!-- JOURNAL -->
-    <div onClick="{{zBlog}}" style="cursor:zoom-in;width: 334px; box-sizing: border-box; padding: 12px 18px 0 0; display: flex; flex-direction: column">
+    <div class="zz" onClick="{{zBlog}}" style="cursor:zoom-in;width: 334px; box-sizing: border-box; padding: 12px 18px 0 0; display: flex; flex-direction: column">
       <div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:4px">
         <span style="font-family:'Bodoni Moda',serif;font-size:11.5px;letter-spacing:0.22em;text-transform:uppercase;font-weight:600;color:#111111">{{L_jour}}</span>
         <span style="font-family:'Bodoni Moda',serif;font-style:normal;font-size:14px">{{L_jsub}}</span>
@@ -328,7 +334,7 @@ em,cite{font-style:normal}</style>
     </div>
 
     <!-- CONTACT -->
-    <div onClick="{{zContact}}" role="button" aria-label="Zoom into Contact" style="cursor:zoom-in;flex:1;position:relative;color:#111111;display:block;overflow:hidden">
+    <div class="zz" onClick="{{zContact}}" role="button" aria-label="Zoom into Contact" style="cursor:zoom-in;flex:1;position:relative;color:#111111;display:block;overflow:hidden">
       <div style="position:absolute;left:22px;top:14px;right:0;display:flex;justify-content:space-between;align-items:baseline">
         <span style="font-family:'Bodoni Moda',serif;font-size:11.5px;letter-spacing:0.22em;text-transform:uppercase;font-weight:600;color:#111111">{{L_contact}}</span>
         <span style="font-family:'Bodoni Moda',serif;font-style:normal;font-size:14px">{{L_corr}}</span>
@@ -412,7 +418,7 @@ em,cite{font-style:normal}</style>
  <!-- ABOUT: tapping the column opens a wider, larger version of it; the portrait stays the same -->
  <sc-if value="{{showAbout}}" hint-placeholder-val="{{ false }}">
   <div style="position:absolute;inset:0;z-index:30">
-    <div onClick="{{zOut}}" style="position:absolute;inset:0;background:rgba(255,255,255,0.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)"></div>
+    <div class="zz" onClick="{{zOut}}" style="position:absolute;inset:0;background:rgba(255,255,255,0.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)"></div>
     <div class="aboutin" style="position:absolute;left:0;top:0;width:{{aboutW}}px;height:1123px;box-sizing:border-box;background:#F3F3F3;border-right:1px solid #111111;box-shadow:18px 0 50px rgba(17,17,17,0.12);padding:52px 56px 44px;display:flex;flex-direction:column;gap:22px;color:#111111;font-family:'Bodoni Moda',serif">
       <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:15px;letter-spacing:0.2em;text-transform:uppercase"><span style="font-weight:500;white-space:nowrap">§ {{L_about}}</span><span style="white-space:nowrap">{{L_col}}</span></div>
       <div style="height:2px;background:#111111"></div>
@@ -812,6 +818,13 @@ window.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.t
 window.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
   if (!comp.state.narrow || comp.state.zoom || comp.state.photo || comp.state.circle >= 0) return;
   if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) comp.setState({ pg: dx < 0 ? 1 : 0 }); }, { passive: true });
+// zoom tag: follows the pointer over any part that can be zoomed
+const zcur = document.createElement('div'); zcur.id = 'zcur'; zcur.setAttribute('aria-hidden', 'true'); document.body.appendChild(zcur);
+window.addEventListener('mousemove', e => { zcur.style.setProperty('--cx', e.clientX + 'px'); zcur.style.setProperty('--cy', e.clientY + 'px');
+  const on = !document.body.classList.contains('zoomed') && document.body.classList.contains('spread') && !!(e.target.closest && e.target.closest('.zz'));
+  if (on) zcur.textContent = document.documentElement.lang === 'tr' ? 'Yakınlaştır +' : 'Zoom in +';
+  zcur.classList.toggle('on', on); });
+document.addEventListener('mouseleave', () => zcur.classList.remove('on'));
 // Escape steps back out of whatever is open
 window.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const st = comp.state;
   if (st.circle >= 0) comp.setState({ circle: -1 }); else if (st.photo) comp.setState({ photo: 0, zoom: 'gallery' });
