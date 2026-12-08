@@ -889,10 +889,15 @@ const smooth = v => v * v * (3 - 2 * v);
 })();
 // bottom menu: show it when the mouse comes near the bottom edge
 window.addEventListener('mousemove', e => document.body.classList.toggle('navup', e.clientY > innerHeight - 70), { passive: true });
-// Escape steps back out of whatever is open
-window.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const st = comp.state;
+// step back out of whatever is open: the circle, the photo, a project, then the zoom
+function stepBack(){ const st = comp.state;
   if (st.circle >= 0) comp.setState({ circle: -1 }); else if (st.photo) comp.setState({ photo: 0, zoom: 'gallery' });
-  else if (st.proj) comp.setState({ proj: 0 }); else if (st.zoom) comp.setState({ zoom: '', proj: 0 }); });
+  else if (st.proj) comp.setState({ proj: 0 }); else if (st.zoom) comp.setState({ zoom: '', proj: 0 }); else return false;
+  return true; }
+window.addEventListener('keydown', e => { if (e.key === 'Escape') stepBack(); });
+// double-click any empty spot to zoom back out
+window.addEventListener('dblclick', e => { if (!document.body.classList.contains('spread') || !comp.state.zoom) return;
+  if (e.target.closest && e.target.closest('a,button,input,textarea')) return; stepBack(); });
 // CV: inside Claude the page saves through the platform; anywhere else the plain link downloads the file
 (async () => { try { if (!window.claude || !window.claude.use) return; const dl = await window.claude.use('downloads'); if (!dl) return;
   window.__cvSave = async () => { try { const r = await fetch('cv.pdf'); const blob = await r.blob();
