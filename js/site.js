@@ -63,8 +63,8 @@
       const go = () => { busy = false; all.forEach(x => x.classList.remove('whirl')); show(+b.dataset.i); if (lb.showModal) lb.showModal(); else lb.setAttribute('open', ''); };
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
       busy = true; const others = [...all].filter(x => x !== b);
-      others.concat(b).forEach((x, i) => { x.classList.remove('whirl'); void x.offsetWidth; x.style.animationDelay = (i * 70) + 'ms'; x.classList.add('whirl'); });
-      setTimeout(go, 70 * others.length + 620); }));
+      others.concat(b).forEach((x, i) => { x.classList.remove('whirl'); void x.offsetWidth; x.style.animationDelay = (i * 30) + 'ms'; x.classList.add('whirl'); });
+      setTimeout(go, 30 * others.length + 400); }));
     lb.querySelector('.lb-x').addEventListener('click', () => lb.close());
     lb.querySelector('.lb-p').addEventListener('click', () => show(cur - 1));
     lb.querySelector('.lb-n').addEventListener('click', () => show(cur + 1));
