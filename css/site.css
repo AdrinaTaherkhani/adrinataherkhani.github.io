@@ -264,6 +264,11 @@ body.page .dots code{font:inherit;background:none;padding:0}
 .jc-t{position:relative;z-index:1;text-shadow:0 1px 8px rgba(0,0,0,.75)}
 .jc:hover .jc-disc,.jc:focus-visible .jc-disc{transform:scale(1.04);box-shadow:0 16px 30px rgba(0,0,0,.3),0 3px 6px rgba(0,0,0,.2)}
 .jc:not(.mini):hover .jc-disc::before,.jc:not(.mini):focus-visible .jc-disc::before{animation:discSpin 1.8s linear infinite}
+/* the records can also be turned by hand; holding one stops it like a hand on vinyl */
+.jc-disc::before{rotate:var(--spin,0deg)}
+@media (hover:hover){.jc:not(.mini){cursor:grab;user-select:none;-webkit-user-select:none}.jc:not(.mini) .jc-disc{touch-action:none}}
+.jc.grab{cursor:grabbing}
+.jc.grab .jc-disc::before{animation-play-state:paused}
 .post-head{display:flex;gap:18px;align-items:center}
 .jc.mini{width:auto;flex:none;padding:0}
 .jc.mini .jc-disc{width:84px;padding:0;position:relative}
