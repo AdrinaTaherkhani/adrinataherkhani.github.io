@@ -125,10 +125,10 @@ body.page pre code{background:none;color:inherit;padding:0;font-size:14px}
 .enl img{width:100%;aspect-ratio:4/5;object-fit:cover;transition:transform .6s cubic-bezier(.2,.8,.2,1),filter .6s}
 .enl:hover img{transform:perspective(800px) scale(1.04) rotateY(-3deg);filter:contrast(1.08)}
 /* tapping a photo: every photo whirls round once, quickly, then the tapped one lands in front */
-@keyframes whirl{0%{transform:perspective(900px) rotateY(0)}60%{filter:blur(1.5px)}100%{transform:perspective(900px) rotateY(360deg);filter:none}}
-.enl.whirl{animation:whirl .6s cubic-bezier(.55,0,.25,1) both}
+@keyframes whirl{0%{transform:perspective(900px) rotateY(0)}60%{filter:blur(.8px)}100%{transform:perspective(900px) rotateY(360deg);filter:none}}
+.enl.whirl{animation:whirl .38s cubic-bezier(.55,0,.25,1) both}
 @keyframes land{from{transform:perspective(900px) rotateY(-70deg) scale(.88);opacity:0}to{transform:none;opacity:1}}
-.lb[open] img{animation:land .5s cubic-bezier(.2,.8,.2,1) both}
+.lb[open] img{animation:land .34s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-reduced-motion:reduce){.enl.whirl,.lb[open] img{animation:none}}
 .gd{font-size:16px;margin:10px 0 8px}
 .gph blockquote p{font:19px/1.35 'Bodoni Moda',serif;margin:0}
