@@ -714,7 +714,7 @@ class Component extends DCLogic {
     if (R[st.zoom]) { const [x,y,w,h] = R[st.zoom]; const s = Math.min(W/w, H/h)*0.94;
       sheetT = 'translate(' + ((W-w*s)/2 - x*s) + 'px,' + ((H-h*s)/2 - y*s) + 'px) scale(' + s + ')'; }
     // first tap on a part zooms into it; once zoomed in, that part's own animation runs
-    const z = (n) => () => { if (this.state.narrow && n === 'gallery') return; if (this.state.zoom !== n && this.state.zoom !== 'page2') { this.zoomSound(); this.setState({ zoom:n }); } };
+    const z = (n) => () => { if (this.state.narrow && n === 'gallery') return; if (this.state.zoom !== n && this.state.zoom !== 'page2') { this.zoomSound(); window.__zHint = Date.now() + 3200; this.setState({ zoom:n }); } };
     const g = (n, fn) => () => { if (this.state.zoom === n || this.state.zoom === 'page2' || (this.state.narrow && n === 'gallery')) fn(); };
 
     // ---- feature story: left column beside the heel, then around the shoe; the size is chosen so ALL of it fits ----
@@ -848,8 +848,10 @@ window.addEventListener('touchend', e => { if (sx === null) return; const dx = e
 const zcur = document.createElement('div'); zcur.id = 'zcur'; zcur.setAttribute('aria-hidden', 'true'); document.body.appendChild(zcur);
 window.addEventListener('mousemove', e => { zcur.style.setProperty('--cx', e.clientX + 'px'); zcur.style.setProperty('--cy', e.clientY + 'px');
   const on = !document.body.classList.contains('zoomed') && document.body.classList.contains('spread') && !!(e.target.closest && e.target.closest('.zz'));
-  if (on) zcur.textContent = document.documentElement.lang === 'tr' ? 'Yakınlaştır +' : 'Zoom in +';
-  zcur.classList.toggle('on', on); });
+  const tr = document.documentElement.lang === 'tr', hint = document.body.classList.contains('zoomed') && Date.now() < (window.__zHint || 0);
+  if (on) zcur.textContent = tr ? 'Yakınlaştır + · kaydır' : 'Zoom in + · or scroll';
+  else if (hint) zcur.textContent = tr ? 'Uzaklaştırmak için aşağı kaydır −' : 'Scroll down or double-click to zoom out −';
+  zcur.classList.toggle('on', on || hint); });
 document.addEventListener('mouseleave', () => zcur.classList.remove('on'));
 // the view follows the mouse. On the full sheet, the paper leans toward where you look;
 // zoomed in, the middle stays calm and pushing toward an edge carries you that way across the whole spread
