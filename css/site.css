@@ -372,3 +372,5 @@ body.page .dots code{font:inherit;background:none;padding:0}
 .pv-l{left:0;cursor:w-resize}
 .pv-r{right:0;cursor:e-resize}
 @media (prefers-reduced-motion:reduce){.pv-card,.pv-back{transition:none}}
+/* the big C also gives one shake when it comes into view, or when it is tapped */
+.bigc.shake{animation:cshake 1.5s cubic-bezier(.36,.07,.19,.97) 1}
