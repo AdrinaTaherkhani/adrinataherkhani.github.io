@@ -223,10 +223,10 @@ em,cite{font-style:normal}</style>
     </div>
 
     <div class="shoe3d" style="position:absolute;left:88px;top:96px;width:431px;height:331px;perspective:900px;pointer-events:none">
-      <div class="sh-rig"><svg class="sh-sole" viewBox="0 0 598 460" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible"><defs><linearGradient id="shRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A0510"/><stop offset=".3" stop-color="#B30F20"/><stop offset=".65" stop-color="#D7162C"/><stop offset="1" stop-color="#94091A"/></linearGradient></defs><path class="sh-red" d="M0,0" fill="url(#shRed)" stroke="#2A0206" stroke-width="1.4" stroke-linejoin="round"/></svg><img src="../img/shoe-cut.png" alt="Black patent stiletto pump, side view" style="position:absolute;inset:0;width:100%;height:100%"></div>
+      <div class="sh-rig"><img src="../img/shoe-cut.png" alt="Black patent stiletto pump, side view" style="position:absolute;inset:0;width:100%;height:100%"></div>
     </div>
     <div aria-hidden="true" style="position:absolute;left:0;right:0;top:423px;height:1px;background:#BDBDBD"></div>
-    <div aria-hidden="true" style="position:absolute;left:88px;top:424px;width:431px;height:48px;overflow:hidden;opacity:calc(0.13 * (1 - var(--shk,0)));-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)">
+    <div aria-hidden="true" style="position:absolute;left:88px;top:424px;width:431px;height:48px;overflow:hidden;opacity:0.13;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)">
       <img src="../img/shoe.jpg" alt="" style="position:absolute;left:0;top:-5px;width:431px;height:331px;transform:scaleY(-1);transform-origin:top;mix-blend-mode:multiply">
     </div>
 
@@ -989,51 +989,6 @@ window.addEventListener('touchend', e => { if (e.touches.length < 2) pd = 0; }, 
   })();
   // a turn is not a tap: after turning a record, do not open it
   document.addEventListener('click', e => { if (block && e.target.closest && e.target.closest('.vy')) { e.preventDefault(); e.stopPropagation(); } block = false; }, true);
-})();
-// the shoe: it leans after the mouse in 3D; bring the pointer low or grab it and tip it up, and it turns to show its sole
-(function(){
-  const cur = { x:0, y:0, z:0 }, vel = { x:0, y:0, z:0 }, tgt = { x:0, y:0, z:0 }; let drag = null, block = false, MASK = null;
-  window.__shoe = { k:0 };
-  const box = () => stage.querySelector('.shoe3d');
-  const loadMask = () => { const im = box() && box().querySelector('img'); if (!im || MASK) return; const m = new Image();
-    m.onload = () => { try { const c = document.createElement('canvas'); c.width = 598; c.height = 460; const x = c.getContext('2d'); x.drawImage(m, 0, 0, 598, 460); MASK = x.getImageData(0, 0, 598, 460).data; } catch (e) {} }; m.src = im.src; };
-  const uv = e => { const b = box(); if (!b) return null; const r = b.getBoundingClientRect(); return { u: (e.clientX - r.left) / r.width, v: (e.clientY - r.top) / r.height }; };
-  const onShoe = p => { if (!p || p.u < 0 || p.u > 1 || p.v < 0 || p.v > 1.12) return false; if (p.v > 1 || !MASK) return p.v <= 1 || window.__shoe.k > 0.2;
-    return MASK[(Math.floor(p.v * 459) * 598 + Math.floor(p.u * 597)) * 4 + 3] > 60; };
-  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  window.addEventListener('pointermove', e => { loadMask(); const p = uv(e);
-    if (drag) { tgt.x = clamp(drag.x + (e.clientY - drag.sy) * 0.45, -25, 78); tgt.y = clamp(drag.y + (e.clientX - drag.sx) * 0.45, -70, 70); tgt.z = 0;
-      if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 4) drag.moved = true; return; }
-    const near = p && p.u > -0.08 && p.u < 1.08 && p.v > -0.08 && p.v < 1.15 && document.body.classList.contains('spread');
-    document.body.classList.toggle('shoe-hover', !!(near && onShoe(p)));
-    if (near) { tgt.y = (p.u - 0.5) * 34; tgt.x = Math.pow(clamp((p.v - 0.3) / 0.7, 0, 1), 1.3) * 62; tgt.z = (0.5 - p.u) * 4; } else { tgt.x = tgt.y = tgt.z = 0; } }, { passive: true });
-  document.addEventListener('pointerdown', e => { if (!document.body.classList.contains('spread') || !onShoe(uv(e))) return;
-    drag = { sx: e.clientX, sy: e.clientY, x: cur.x, y: cur.y, moved: false }; document.body.classList.add('shoe-grab'); }, true);
-  const end = () => { if (!drag) return; block = drag.moved; drag = null; document.body.classList.remove('shoe-grab'); };
-  window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
-  // a turn is not a tap: after turning the shoe, do not zoom
-  document.addEventListener('click', e => { if (block) { e.preventDefault(); e.stopPropagation(); } block = false; }, true);
-  (function tick(){
-    for (const a of ['x', 'y', 'z']) { vel[a] += (tgt[a] - cur[a]) * 0.08; vel[a] *= 0.78; cur[a] += vel[a]; }
-    window.__shoe.k = clamp(cur.x / 55, 0, 1);
-    const s = stage.style, set = (n, v) => { if (s.getPropertyValue(n) !== v) s.setProperty(n, v); };
-    set('--shx', cur.x.toFixed(2) + 'deg'); set('--shy', cur.y.toFixed(2) + 'deg'); set('--shz', cur.z.toFixed(2) + 'deg'); set('--shk', window.__shoe.k.toFixed(3));
-    requestAnimationFrame(tick);
-  })();
-})();
-// the red sole: the only colour in the paper. It sits under the shoe and opens out as the shoe tips up
-(function(){
-  // the line where the sole meets the shoe (in the picture's own pixels), and how wide the sole is along it
-  const SOLE = [[58,211],[64,202],[70,198],[82,197],[94,198],[106,202],[118,209],[130,218],[142,229],[154,241],[166,256],[178,274],[190,299],[202,329],[208,350],[214,375],[220,405],[226,432],[232,450],[260,453],[320,453],[380,452],[440,451],[500,451],[538,450],[556,449],[568,448],[580,447],[588,444]];
-  const WID = [[58,2],[70,26],[110,34],[170,22],[240,30],[330,52],[430,66],[520,44],[588,0]];
-  const wAt = x => { for (let j = 1; j < WID.length; j++) if (x <= WID[j][0]) { const [x0, w0] = WID[j - 1], [x1, w1] = WID[j]; return w0 + (w1 - w0) * (x - x0) / (x1 - x0); } return 0; };
-  let last = -1;
-  (function tick(){
-    const k = window.__shoe ? window.__shoe.k : 0, p = stage.querySelector('.sh-red');
-    if (p && (Math.abs(k - last) > 0.002 || p.getAttribute('d') === 'M0,0' && k > 0.002)) { last = k;
-      p.setAttribute('d', k < 0.002 ? 'M0,0' : 'M' + SOLE.map(([x, y]) => x + ',' + y).join('L') + 'L' + SOLE.slice().reverse().map(([x, y]) => x + ',' + (y + k * wAt(x)).toFixed(1)).join('L') + 'Z'); }
-    requestAnimationFrame(tick);
-  })();
 })();
 // step back out of whatever is open: the circle, the photo, a project, then the zoom
 function stepBack(){ const st = comp.state;
