@@ -1,12 +1,12 @@
-// The 3D shoe on the home page: a black patent stiletto pump with the red lacquered sole.
-// It is built from the outline of the shoe photograph (side view), so at rest it sits exactly where the photo was.
-// Grab it and turn it any way you like; let go and it slowly settles back.
+// The 3D shoe on the home page: the real Louboutin photograph, wrapped onto a 3D form built from its own outline.
+// At rest it is exactly the photograph. Grab it and it turns within a graceful range - to show its side, or tip up
+// to show the red lacquered sole - and the moment you let go it glides back to its pose.
 // Source file: bundled into js/shoe3d.js with esbuild (only the parts of three.js it uses).
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, BufferGeometry, BufferAttribute, CylinderGeometry, BoxGeometry,
   MeshPhysicalMaterial, MeshStandardMaterial, MeshBasicMaterial, PlaneGeometry, CanvasTexture, PMREMGenerator,
   DirectionalLight, AmbientLight, Raycaster, Vector2, Vector3, Quaternion, Euler, Color, SRGBColorSpace,
-  ACESFilmicToneMapping, DoubleSide, BackSide, FrontSide
+  ACESFilmicToneMapping, DoubleSide, BackSide, FrontSide, TextureLoader
 } from 'three';
 
 // ---- the outline, in the photo's own pixels (598 x 460; floor at y = 453) ----
@@ -30,10 +30,9 @@ const px = x => (x - X0) / U, py = y => (FLOOR - y) / U;
 // a gentle blur along the length, so the outline has no kinks and the reflections run in long clean lines
 const blur = (a, s) => a.map((_, i) => { let w = 0, v = 0; for (let k = -3 * s; k <= 3 * s; k++) { const j = Math.min(a.length - 1, Math.max(0, i + k)), g = Math.exp(-(k * k) / (2 * s * s)); w += g; v += a[j] * g; } return v / w; });
 function upper(){
-  const N = 260, M = 72, n = 2.8, pos = [], col = [], idx = [];
+  const N = 260, M = 72, n = 2.8, pos = [], uv = [], up = [];
   const XS = [...Array(N + 1)].map((_, i) => 10 + (586 * i) / N);
   const SS = blur(XS.map(x => py(at(BOT, x))), 2), TT = blur(XS.map(x => py(at(TOP, x))), 3), WW = blur(XS.map(x => at(WID, x) / U), 4);
-  const red = new Color(0xA50B1C), blk = new Color(0x030303);
   for (let i = 0; i <= N; i++) {
     const x = XS[i], S = SS[i], T = TT[i], W = WW[i];
     // 1 = closed: over the toes (the vamp) and at the very back, where the heel cup arches over into one rounded seam; 0 = open for the foot
@@ -48,13 +47,22 @@ function upper(){
       const up = Math.max(0, Math.min(1, (y - S) / Math.max(H, 0.01)));
       const lean = 1 - 0.12 * Math.pow(up, 1.6) * (1 - c);
       pos.push(px(x), y, z * lean);
-      // the underside is the lacquered red sole (from the heel seat to the toe)
-      const under = cf > 0 && y < S + 0.035 && x > 30; const k = under ? red : blk; col.push(k.r, k.g, k.b);
+      // the photograph is projected straight through from the side, so at rest it lines up with itself exactly
+      uv.push(x / 598, 1 - (FLOOR - y * U) / 460);
     }
   }
-  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
-  const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('color', new BufferAttribute(new Float32Array(col), 3));
-  g.setIndex(idx); g.computeVertexNormals(); return g;
+  for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; up.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2));
+  g.setIndex(up); g.computeVertexNormals();
+  // the red sole: its own smooth piece just under the shoe, from the heel seat to the toe, with a clean curved edge
+  const sp = [], si = [], K = 16; let rows = 0;
+  for (let i = 0; i <= N; i++) { const x = XS[i]; if (x < 30) continue;
+    const S = SS[i], W = WW[i] * 0.8, taper = smooth(30, 46, x);
+    for (let k = 0; k <= K; k++) { const z = (k / K * 2 - 1) * W * taper; sp.push(px(x), S - 0.003, z); }
+    rows++; }
+  for (let r = 0; r < rows - 1; r++) for (let k = 0; k < K; k++) { const a = r * (K + 1) + k, b = a + K + 1; si.push(a, a + 1, b, b, a + 1, b + 1); }
+  const s = new BufferGeometry(); s.setAttribute('position', new BufferAttribute(new Float32Array(sp), 3)); s.setIndex(si); s.computeVertexNormals();
+  return [g, s];
 }
 
 // soft round shadow on the floor
@@ -74,22 +82,26 @@ function studio(){
   return s;
 }
 
-export function mount(canvas){
+export function mount(canvas, texUrl){
   const test = document.createElement('canvas'); if (!(test.getContext('webgl2') || test.getContext('webgl'))) return null;
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, premultipliedAlpha: true });
   renderer.setClearColor(0x000000, 0); renderer.outputColorSpace = SRGBColorSpace; renderer.toneMapping = ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
-  const scene = new Scene(), pm = new PMREMGenerator(renderer); scene.environment = pm.fromScene(studio(), 0.02).texture; scene.environmentIntensity = 1.0;
-  const key = new DirectionalLight(0xffffff, 1.2); key.position.set(-3, 6, 5); scene.add(key, new AmbientLight(0xffffff, 0.08));
+  const scene = new Scene(), pm = new PMREMGenerator(renderer); scene.environment = pm.fromScene(studio(), 0.02).texture; scene.environmentIntensity = 0.7;
+  const key = new DirectionalLight(0xffffff, 0.6); key.position.set(-3, 6, 5); scene.add(key, new AmbientLight(0xffffff, 1.6));
 
-  // patent leather: deep black with a clear, wet-looking coat; the sole shares it, so the red is lacquered too
-  const patent = new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.16, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.02, side: FrontSide });
+  // the photograph, with a thin clear coat on top so the patent catches the light as it turns; the sole is red lacquer
+  const tex = new TextureLoader().load(texUrl, () => { ready = true; }); tex.colorSpace = SRGBColorSpace; tex.anisotropy = 4;
+  const patent = new MeshPhysicalMaterial({ map: tex, roughness: 0.35, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.08, side: FrontSide });
+  const lacquer = new MeshPhysicalMaterial({ color: 0xB0101F, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.04, side: DoubleSide });
   const lining = new MeshStandardMaterial({ color: 0x2c2c2c, roughness: 0.85, side: BackSide });
-  const black = new MeshPhysicalMaterial({ color: 0x030303, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03 });
+  
 
-  const shoe = new Group(), geo = upper();
-  shoe.add(new Mesh(geo, patent), new Mesh(geo, lining));
+  const shoe = new Group(), [geo, soleGeo] = upper();
+  shoe.add(new Mesh(geo, patent), new Mesh(geo, lining), new Mesh(soleGeo, lacquer));
   // the stiletto: thick where it meets the heel seat, a needle at the floor, with a small black tip
-  const hTop = py(216) + 0.18, heel = new Mesh(new CylinderGeometry(0.15, 0.04, hTop - 0.05, 40, 1, true), black); heel.position.set(px(44), (hTop + 0.05) / 2, 0); heel.scale.z = 0.85; shoe.add(heel);
+  const hTop = py(216) + 0.18, hg = new CylinderGeometry(0.15, 0.04, hTop - 0.05, 40, 1, true), hp = hg.attributes.position, huv = hg.attributes.uv;
+  for (let i = 0; i < hp.count; i++) { const X = hp.getX(i) + px(44), Y = hp.getY(i) + (hTop + 0.05) / 2; huv.setXY(i, (X * U + X0) / 598, 1 - (FLOOR - Y * U) / 460); }   // the heel wears the photo too
+  const heel = new Mesh(hg, patent); heel.position.set(px(44), (hTop + 0.05) / 2, 0); heel.scale.z = 0.85; shoe.add(heel);
   const tip = new Mesh(new CylinderGeometry(0.045, 0.045, 0.05, 24), new MeshStandardMaterial({ color: 0x111111, roughness: 0.8 })); tip.position.set(px(44), 0.025, 0); shoe.add(tip);
   // turn around the middle of the shoe
   const pivot = new Vector3(0, 2.0, 0); shoe.children.forEach(m => m.position.sub(pivot));
@@ -100,59 +112,59 @@ export function mount(canvas){
   const camera = new PerspectiveCamera(25, 600 / 500, 0.1, 100), D = (500 / 72) / (2 * Math.tan((25 / 2) * Math.PI / 180));
   camera.position.set(0, 2.23, D); camera.lookAt(0, 2.23, 0);
 
-  // ---- turning it by hand ----
-  const q = new Quaternion(), qHover = new Quaternion(), rest = new Quaternion(), tmp = new Quaternion(), ray = new Raycaster(), ndc = new Vector2();
-  let vx = 0, vy = 0, drag = null, lastTouch = 0, hover = false, hoverAim = new Euler(), moved = false;
+  // ---- turning it by hand: within a graceful range, and always back to its pose ----
+  // yaw: turn to the side (up to about 40 degrees); pitch: tip it up to show the red sole (up to about 70 degrees)
+  const MAXY = 0.7, MAXP = 1.22, MINP = -0.2, ray = new Raycaster(), ndc = new Vector2(), e3 = new Euler(0, 0, 0, 'YXZ');
+  const ang = { y: 0, p: 0 }, vel = { y: 0, p: 0 }, aim = { y: 0, p: 0 }; let drag = null, hover = false, moved = false, ready = false;
   const rect = () => canvas.getBoundingClientRect();
   const hit1 = (cx, cy) => { const r = rect(); ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObject(shoe, true).length > 0; };
   const hit = e => hit1(e.clientX, e.clientY);
   // grabbing forgives a near miss, so the thin heel and the toe are easy to catch
-  const near = e => hit(e) || [[-9,0],[9,0],[0,-9],[0,9],[-7,-7],[7,7],[-7,7],[7,-7]].some(([a, b]) => hit1(e.clientX + a, e.clientY + b));
-  const spin = (dx, dy) => { // turn around the screen's own axes, so it always moves the way the hand moves
-    tmp.setFromAxisAngle(new Vector3(0, 1, 0), dx); q.premultiply(tmp); tmp.setFromAxisAngle(new Vector3(1, 0, 0), dy); q.premultiply(tmp); };
-  const onDown = e => { if (!document.body.classList.contains('spread') || !near(e)) return; drag = { x: e.clientX, y: e.clientY, t: performance.now() }; moved = false; vx = vy = 0; if (window.getSelection) window.getSelection().removeAllRanges();
+  const near = e => hit(e) || [[-14,0],[14,0],[0,-14],[0,14],[-10,-10],[10,10],[-10,10],[10,-10],[-7,0],[7,0],[0,-7],[0,7]].some(([a, b]) => hit1(e.clientX + a, e.clientY + b));
+  // past the end of the range it gives a little, like a hand meeting resistance, and never further
+  const soft = (v, lo, hi) => v > hi ? hi + (1 - Math.exp(-(v - hi) * 2)) * 0.12 : v < lo ? lo - (1 - Math.exp(-(lo - v) * 2)) * 0.12 : v;
+  const onDown = e => { if (!ready || !document.body.classList.contains('spread') || !near(e)) return;
+    drag = { x: e.clientX, y: e.clientY, y0: aim.y, p0: aim.p }; moved = false; if (window.getSelection) window.getSelection().removeAllRanges();
     document.body.classList.add('shoe-grab'); e.preventDefault(); };
   const onMove = e => {
-    if (drag) { const r = rect(), k = 4.2 / r.width; const dx = (e.clientX - drag.x) * k, dy = (e.clientY - drag.y) * k; const now = performance.now(), dt = Math.max(8, now - drag.t);
-      spin(dx, dy); vx = dx * 16 / dt; vy = dy * 16 / dt; drag.x = e.clientX; drag.y = e.clientY; drag.t = now; if (Math.abs(dx) + Math.abs(dy) > 0.004) moved = true; lastTouch = now; return; }
+    if (drag) { const r = rect(), k = 3.0 / r.width;
+      aim.y = soft(drag.y0 + (e.clientX - drag.x) * k, -MAXY, MAXY); aim.p = soft(drag.p0 + (e.clientY - drag.y) * k, MINP, MAXP);
+      if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 4) moved = true; return; }
     const r = rect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
-    hover = u > 0.05 && u < 0.95 && v > 0.08 && v < 0.92 && document.body.classList.contains('spread');
+    hover = ready && u > 0.05 && u < 0.95 && v > 0.08 && v < 0.92 && document.body.classList.contains('spread');
     document.body.classList.toggle('shoe-hover', hover && hit(e));
-    hoverAim.set((v - 0.5) * 0.35, (u - 0.5) * 0.6, 0);   // a small lean toward the pointer
-  };
-  const onUp = () => { if (!drag) return; if (performance.now() - drag.t > 90) vx = vy = 0; drag = null; document.body.classList.remove('shoe-grab');
+    // resting under the pointer it only leans a touch toward it
+    aim.y = hover ? (u - 0.5) * 0.22 : 0; aim.p = hover ? (v - 0.5) * 0.12 : 0; };
+  const onUp = () => { if (!drag) return; drag = null; aim.y = 0; aim.p = 0; document.body.classList.remove('shoe-grab');   // let go: back to its pose
     if (moved) { const stop = e => { e.preventDefault(); e.stopPropagation(); }; document.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => document.removeEventListener('click', stop, true), 400); } };
   document.addEventListener('selectstart', e => { if (drag) e.preventDefault(); }, true);
   document.addEventListener('pointerdown', onDown, true); window.addEventListener('pointermove', onMove, { passive: true });
   window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
 
   // ---- drawing ----
-  let w = 0, h = 0, t0 = performance.now(); const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const frame = now => {
+  let w = 0, h = 0;
+  const frame = () => {
     requestAnimationFrame(frame);
-    if (document.hidden || !document.body.classList.contains('spread')) return;
+    if (!ready || document.hidden || !document.body.classList.contains('spread')) return;
     const r = rect(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
     if (r.right < 0 || r.bottom < 0 || r.left > innerWidth || r.top > innerHeight) return;   // off screen (zoomed elsewhere): draw nothing
     if (W > 0 && (Math.abs(W - w) > 2 || Math.abs(H - h) > 2)) { w = W; h = H; renderer.setSize(w, h, false); }
-    if (!drag) {
-      if (Math.abs(vx) + Math.abs(vy) > 0.0004) { spin(vx, vy); vx *= 0.94; vy *= 0.94; lastTouch = now; }   // it keeps turning a little after a flick
-      else if (now - lastTouch > 4000) q.slerp(rest, 0.025);   // left alone, it slowly settles back to the side view
-    }
-    // at rest it sways a touch, and leans toward the pointer
-    const sway = calm ? 0 : Math.sin((now - t0) / 1900) * 0.07;
-    qs.slerp(qHover.setFromEuler(hover && !drag ? hoverAim : ZERO), 0.08);
-    rig.quaternion.setFromEuler(swayE.set(0, sway, 0)).multiply(qs).multiply(q);
+    // a soft spring: quick under the hand, and an unhurried glide home with no wobble
+    const k = drag ? 0.22 : 0.075, d = drag ? 0.6 : 0.72;
+    for (const a of ['y', 'p']) { vel[a] = vel[a] * d + (aim[a] - ang[a]) * k; ang[a] += vel[a]; }
+    rig.quaternion.setFromEuler(e3.set(-ang.p, ang.y, 0));
+    shadow.material.opacity = 1 - 0.55 * Math.min(1, Math.abs(ang.p) / 1.2);
     renderer.render(scene, camera);
+    if (!canvas.__shown) { canvas.__shown = true; requestAnimationFrame(() => document.body.classList.add('sh3d')); }
   };
-  const qs = new Quaternion(), ZERO = new Euler(0, 0, 0), swayE = new Euler();
   requestAnimationFrame(frame);
   return canvas;
 }
 
 // start once the page and its newspaper are on screen
 function start(){
-  const c = document.querySelector('#stage canvas.shoe-gl'); if (!c) return false; if (c.__gl) return true; c.__gl = true;
-  try { if (mount(c)) requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('sh3d'))); } catch (e) { console.warn('3D shoe unavailable', e); }
+  const c = document.querySelector('#stage canvas.shoe-gl'), im = document.querySelector('#stage .shoe3d img'); if (!c || !im) return false; if (c.__gl) return true; c.__gl = true;
+  try { mount(c, im.src.replace(/shoe-cut\.png$/, 'shoe-tex.jpg')); } catch (e) { console.warn('3D shoe unavailable', e); }   // if 3D cannot run, the photograph simply stays
   return true;
 }
 if (!start()) { const iv = setInterval(() => { if (start()) clearInterval(iv); }, 300); }
