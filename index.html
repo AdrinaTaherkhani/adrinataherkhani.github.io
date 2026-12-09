@@ -402,9 +402,16 @@ em,cite{font-style:normal}</style>
       <span style="font-family:'Bodoni Moda',serif;font-size:14px">2</span>
     </div>
   </div>
-  <!-- GALLERY: photo in front, page blurred, photos turn like a wheel -->
+
+</div>
+  <!-- newsprint: a faint paper grain over the whole sheet (black & white only) -->
+  <div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;opacity:0.07;mix-blend-mode:multiply;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E&quot;)"></div>
+  <!-- the fold: one quiet line where the two halves meet -->
+  <div aria-hidden="true" style="position:absolute;left:774px;top:0;width:40px;height:1123px;pointer-events:none;background:linear-gradient(90deg,rgba(17,17,17,0) 0,rgba(17,17,17,0.05) 50%,rgba(17,17,17,0) 100%)"></div>
+  <div aria-hidden="true" style="position:absolute;left:794px;top:0;width:1px;height:1123px;pointer-events:none;background:#9E9E9E"></div>
+  <!-- GALLERY: the photo in the middle, the whole magazine blurred behind it, photos turn like a wheel -->
   <sc-if value="{{showPhoto}}" hint-placeholder-val="{{ false }}">
-    <div style="position:absolute;inset:0;z-index:20">
+    <div style="position:absolute;top:0;bottom:0;left:{{phL}}px;width:{{phW}}px;z-index:20">
       <div onClick="{{close}}" style="position:absolute;inset:0;background:rgba(255,255,255,0.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)"></div>
       <div onMouseMove="{{tiltMove}}" onMouseLeave="{{tiltEnd}}" style="position:absolute;left:0;right:0;top:170px;height:430px;perspective:1000px">
         <sc-for list="{{cards}}" as="p" hint-placeholder-count="4">
@@ -422,13 +429,6 @@ em,cite{font-style:normal}</style>
       <button onClick="{{close}}" style="position:absolute;right:28px;top:70px;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;font-weight:500">{{L_close}}</button>
     </div>
   </sc-if>
-
-</div>
-  <!-- newsprint: a faint paper grain over the whole sheet (black & white only) -->
-  <div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;opacity:0.07;mix-blend-mode:multiply;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E&quot;)"></div>
-  <!-- the fold: one quiet line where the two halves meet -->
-  <div aria-hidden="true" style="position:absolute;left:774px;top:0;width:40px;height:1123px;pointer-events:none;background:linear-gradient(90deg,rgba(17,17,17,0) 0,rgba(17,17,17,0.05) 50%,rgba(17,17,17,0) 100%)"></div>
-  <div aria-hidden="true" style="position:absolute;left:794px;top:0;width:1px;height:1123px;pointer-events:none;background:#9E9E9E"></div>
  </div>
 
 </div>
@@ -706,9 +706,9 @@ class Component extends DCLogic {
   // gallery: the photographs whirl past once, quickly, then land on the one that was tapped
   spinTo(q){
     if (this._spinning) return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.setState({ photo:q, zoom:'page2' }); return; }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.setState({ photo:q, zoom: this.state.narrow ? 'page2' : '' }); return; }
     this._spinning = true; const seq = [1, 2, 3].map(i => ((q - 1 + i) % 4) + 1), STEP = 75;
-    document.body.classList.add('gwhirl'); this.setState({ photo: seq[0], zoom:'page2' });
+    document.body.classList.add('gwhirl'); this.setState({ photo: seq[0], zoom: this.state.narrow ? 'page2' : '' });
     seq.slice(1).forEach((p, i) => setTimeout(() => this.setState({ photo:p }), STEP * (i + 1)));
     setTimeout(() => { document.body.classList.remove('gwhirl'); document.body.classList.add('gland'); this.tick(); this.setState({ photo:q }); }, STEP * seq.length);
     setTimeout(() => { document.body.classList.remove('gland'); this._spinning = false; }, STEP * seq.length + 450);
@@ -770,7 +770,7 @@ class Component extends DCLogic {
     if (R[st.zoom]) { const [x,y,w,h] = R[st.zoom]; const s = Math.min(W/w, H/h)*0.94;
       sheetT = 'translate(' + ((W-w*s)/2 - x*s) + 'px,' + ((H-h*s)/2 - y*s) + 'px) scale(' + s + ')'; }
     // first tap on a part zooms into it; once zoomed in, that part's own animation runs
-    const z = (n) => () => { if (this.state.narrow && n === 'gallery') return; if (this.state.zoom !== n && this.state.zoom !== 'page2') { this.zoomSound(); window.__zHint = Date.now() + 3200; this.setState({ zoom:n }); } };
+    const z = (n) => () => { if (this.state.narrow && n === 'gallery') return; if (this.state.zoom !== n && this.state.zoom !== 'page2' && !this.state.photo) { this.zoomSound(); window.__zHint = Date.now() + 3200; this.setState({ zoom:n }); } };
     const g = (n, fn) => () => { if (this.state.zoom === n || this.state.zoom === 'page2' || (this.state.narrow && n === 'gallery')) fn(); };
 
     // ---- feature story: left column beside the heel, then around the shoe; the size is chosen so ALL of it fits ----
@@ -884,7 +884,7 @@ class Component extends DCLogic {
       bigRot: 'rotate(' + (-90*st.big) + 'deg)', bigTurn: () => this.setState({ big: this.state.big + 1 }),
       closeCircle: () => this.setState({ circle:-1 }),
       open1:op(1), open2:op(2), open3:op(3), open4:op(4), cards, prev:step(-1), next:step(1),
-      showPhoto: cur > 0, photoNum: ['','I','II','III','IV'][cur], close: () => this.setState({ photo:0, zoom: this.state.narrow ? '' : 'gallery' })
+      showPhoto: cur > 0, phL: st.narrow ? 794 : 0, phW: st.narrow ? 794 : 1588, photoNum: ['','I','II','III','IV'][cur], close: () => this.setState({ photo:0, zoom: this.state.narrow ? '' : 'gallery' })
     };
   }
 }
