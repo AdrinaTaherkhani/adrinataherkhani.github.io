@@ -122,12 +122,12 @@ export function mount(canvas, texUrl){
   // grabbing forgives a near miss, so the thin heel and the toe are easy to catch
   const near = e => hit(e) || [[-14,0],[14,0],[0,-14],[0,14],[-10,-10],[10,10],[-10,10],[10,-10],[-7,0],[7,0],[0,-7],[0,7]].some(([a, b]) => hit1(e.clientX + a, e.clientY + b));
   // past the end of the range it gives a little, like a hand meeting resistance, and never further
-  const soft = (v, lo, hi) => v > hi ? hi + (1 - Math.exp(-(v - hi) * 2)) * 0.12 : v < lo ? lo - (1 - Math.exp(-(lo - v) * 2)) * 0.12 : v;
+  const soft = (v, lo, hi) => v > hi ? hi + (1 - Math.exp(-(v - hi) * 1.2)) * 0.25 : v < lo ? lo - (1 - Math.exp(-(lo - v) * 1.2)) * 0.25 : v;
   const onDown = e => { if (!ready || !document.body.classList.contains('spread') || !near(e)) return;
     drag = { x: e.clientX, y: e.clientY, y0: aim.y, p0: aim.p }; moved = false; if (window.getSelection) window.getSelection().removeAllRanges();
     document.body.classList.add('shoe-grab'); e.preventDefault(); };
   const onMove = e => {
-    if (drag) { const r = rect(), k = 3.0 / r.width;
+    if (drag) { const r = rect(), k = 5.5 / r.width;   // light to the touch: a small movement of the hand turns it
       aim.y = soft(drag.y0 + (e.clientX - drag.x) * k, -MAXY, MAXY); aim.p = soft(drag.p0 + (e.clientY - drag.y) * k, MINP, MAXP);
       if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 4) moved = true; return; }
     const r = rect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
@@ -149,9 +149,10 @@ export function mount(canvas, texUrl){
     const r = rect(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
     if (r.right < 0 || r.bottom < 0 || r.left > innerWidth || r.top > innerHeight) return;   // off screen (zoomed elsewhere): draw nothing
     if (W > 0 && (Math.abs(W - w) > 2 || Math.abs(H - h) > 2)) { w = W; h = H; renderer.setSize(w, h, false); }
-    // a soft spring: quick under the hand, and an unhurried glide home with no wobble
-    const k = drag ? 0.22 : 0.075, d = drag ? 0.6 : 0.72;
-    for (const a of ['y', 'p']) { vel[a] = vel[a] * d + (aim[a] - ang[a]) * k; ang[a] += vel[a]; }
+    // under the hand it follows smoothly; let go and it carries on a touch, then glides softly home with no wobble
+    for (const a of ['y', 'p']) {
+      if (drag) { const step = (aim[a] - ang[a]) * 0.35; vel[a] = step; ang[a] += step; }
+      else { vel[a] = vel[a] * 0.7 + (aim[a] - ang[a]) * 0.025; ang[a] += vel[a]; } }
     rig.quaternion.setFromEuler(e3.set(-ang.p, ang.y, 0));
     shadow.material.opacity = 1 - 0.55 * Math.min(1, Math.abs(ang.p) / 1.2);
     renderer.render(scene, camera);
