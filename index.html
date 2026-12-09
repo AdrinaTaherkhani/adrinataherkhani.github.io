@@ -412,7 +412,7 @@ em,cite{font-style:normal}</style>
   <!-- GALLERY: the photo in the middle, the whole magazine blurred behind it, photos turn like a wheel -->
   <sc-if value="{{showPhoto}}" hint-placeholder-val="{{ false }}">
     <div style="position:absolute;top:0;bottom:0;left:{{phL}}px;width:{{phW}}px;z-index:20">
-      <div onClick="{{close}}" style="position:absolute;inset:0;background:rgba(255,255,255,0.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)"></div>
+      <div style="position:absolute;inset:0;background:rgba(255,255,255,0.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)"></div>
       <div onMouseMove="{{tiltMove}}" onMouseLeave="{{tiltEnd}}" style="position:absolute;left:0;right:0;top:170px;height:430px;perspective:1000px">
         <sc-for list="{{cards}}" as="p" hint-placeholder-count="4">
           <div data-card style="position:absolute;left:50%;top:0;width:420px;height:430px;margin-left:-210px;transform:{{p.t}};opacity:{{p.o}};z-index:{{p.z}};transition:transform 650ms cubic-bezier(.65,0,.35,1),opacity 650ms">
@@ -420,13 +420,15 @@ em,cite{font-style:normal}</style>
           </div>
         </sc-for>
       </div>
+      <div class="ph-half" data-dir="-1" onClick="{{prev}}" role="button" aria-label="Previous photograph" style="position:absolute;left:0;top:0;bottom:0;width:50%;z-index:30;cursor:w-resize"></div>
+      <div class="ph-half" data-dir="1" onClick="{{next}}" role="button" aria-label="Next photograph" style="position:absolute;right:0;top:0;bottom:0;width:50%;z-index:30;cursor:e-resize"></div>
       <p style="position:absolute;left:40px;right:40px;top:618px;margin:0;text-align:center;font-family:'Bodoni Moda',serif;font-style:normal;font-size:28px">“{{qc_t}}”</p><div style="position:absolute;left:40px;right:40px;top:662px;text-align:center;font-family:'Bodoni Moda',serif;font-size:10px;letter-spacing:0.16em;text-transform:uppercase;color:#444444">{{qc_by}}</div>
-      <div style="position:absolute;left:0;right:0;top:690px;display:flex;justify-content:center;align-items:center;gap:36px;font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:0.18em;text-transform:uppercase">
-        <button onClick="{{prev}}" style="font-family:'Bodoni Moda',serif;font-size:28px">‹</button>
+      <div style="position:absolute;left:0;right:0;top:690px;z-index:31;pointer-events:none;display:flex;justify-content:center;align-items:center;gap:36px;font-family:'Bodoni Moda',serif;font-size:9px;letter-spacing:0.18em;text-transform:uppercase">
+        <button onClick="{{prev}}" style="pointer-events:auto;font-family:'Bodoni Moda',serif;font-size:28px">‹</button>
         <span>{{L_plate}} {{photoNum}} {{L_of}}</span>
-        <button onClick="{{next}}" style="font-family:'Bodoni Moda',serif;font-size:28px">›</button>
+        <button onClick="{{next}}" style="pointer-events:auto;font-family:'Bodoni Moda',serif;font-size:28px">›</button>
       </div>
-      <button onClick="{{close}}" style="position:absolute;right:28px;top:70px;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;font-weight:500">{{L_close}}</button>
+      <button onClick="{{close}}" style="position:absolute;z-index:31;right:28px;top:70px;font-size:9px;letter-spacing:0.18em;text-transform:uppercase;font-weight:500">{{L_close}}</button>
     </div>
   </sc-if>
  </div>
