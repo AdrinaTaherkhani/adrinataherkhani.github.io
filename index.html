@@ -910,7 +910,9 @@ window.addEventListener('mousemove', e => { zcur.style.setProperty('--cx', e.cli
   const tr = document.documentElement.lang === 'tr', hint = document.body.classList.contains('zoomed') && Date.now() < (window.__zHint || 0);
   if (on) zcur.textContent = letter ? (tr ? 'Bana yaz ✉' : 'Write to me ✉') : (tr ? 'Yakınlaştır + · kaydır' : 'Zoom in + · or scroll');
   else if (hint) zcur.textContent = tr ? 'Uzaklaştırmak için aşağı kaydır −' : 'Scroll down or double-click to zoom out −';
-  zcur.classList.toggle('on', on || hint); });
+  const half = e.target.closest && e.target.closest('.ph-half');
+  if (half) zcur.textContent = half.dataset.dir === '1' ? (tr ? 'Sonraki ›' : 'Next ›') : (tr ? '‹ Önceki' : '‹ Previous');
+  zcur.classList.toggle('on', on || hint || !!half); });
 document.addEventListener('mouseleave', () => zcur.classList.remove('on'));
 // the view follows the mouse. On the full sheet, the paper leans toward where you look;
 // zoomed in, the middle stays calm and pushing toward an edge carries you that way across the whole spread
@@ -1039,6 +1041,9 @@ function stepBack(){ const st = comp.state;
   else if (st.proj) comp.setState({ proj: 0 }); else if (st.zoom) comp.setState({ zoom: '', proj: 0 }); else return false;
   return true; }
 window.addEventListener('keydown', e => { if (e.key === 'Escape') stepBack(); });
+// photos: the arrow keys turn them too
+window.addEventListener('keydown', e => { if (!comp.state.photo || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+  const h = document.querySelector('.ph-half[data-dir="' + (e.key === 'ArrowRight' ? 1 : -1) + '"]'); if (h) { e.preventDefault(); h.click(); } });
 // mouse wheel: scroll up over a part to zoom into it, scroll down to step back out
 let wAcc = 0, wLast = 0, wLock = 0;
 window.addEventListener('wheel', e => { if (!document.body.classList.contains('spread') || (e.target.closest && e.target.closest('.letter'))) return; const now = Date.now();
@@ -1048,7 +1053,7 @@ window.addEventListener('wheel', e => { if (!document.body.classList.contains('s
   if (dir > 0) { if (stepBack()) { wLock = now + 850; e.preventDefault(); } }
   else if (!comp.state.zoom) { const z = e.target.closest && e.target.closest('.zz'); if (z) { wLock = now + 850; e.preventDefault(); z.click(); } } }, { passive: false });
 // double-click any empty spot to zoom back out
-window.addEventListener('dblclick', e => { if (!document.body.classList.contains('spread') || !comp.state.zoom) return;
+window.addEventListener('dblclick', e => { if (!document.body.classList.contains('spread') || !comp.state.zoom || comp.state.photo) return;
   if (e.target.closest && e.target.closest('a,button,input,textarea,.letter')) return; stepBack(); });
 // CV: inside Claude the page saves through the platform; anywhere else the plain link downloads the file
 (async () => { try { if (!window.claude || !window.claude.use) return; const dl = await window.claude.use('downloads'); if (!dl) return;
