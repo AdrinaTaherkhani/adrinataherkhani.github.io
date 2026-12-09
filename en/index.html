@@ -95,6 +95,9 @@ body.gwhirl [data-card] img{filter:blur(1px)}
 /* blog: each record sits on a small gramophone - dark wooden case, platter, silver horn */
 .gph .vy-t{width:124px;font-size:16px}
 .gph-body{filter:drop-shadow(0 8px 14px rgba(0,0,0,.22))}
+/* the tone arm swings onto the record while the mouse is on its gramophone */
+.gph-arm{transform-origin:200px 26px;transition:rotate .8s cubic-bezier(.3,.7,.2,1)}
+.gph:hover .gph-arm,.gph:focus-within .gph-arm{rotate:18deg}
 /* projects: lift + image push on hover, cards rise in when the part is zoomed, pop-up flips up */
 .pc{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 .pc:hover{transform:translateY(-7px)}
@@ -358,6 +361,12 @@ em,cite{font-style:normal}</style>
               <span class="vy-shine" aria-hidden="true"></span>
               <span class="vy-t">{{c.title}}</span>
             </button>
+            <svg class="gph-arm" viewBox="0 0 316 226" width="316" height="226" aria-hidden="true" style="position:absolute;left:0;top:0;overflow:visible;pointer-events:none">
+              <path d="M200,26 L206,136 L198,158" fill="none" stroke="#DADADA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M200,26 L206,136 L198,158" fill="none" stroke="#7A7A7A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" transform="translate(1.2,0)"/>
+              <rect x="190" y="152" width="14" height="18" rx="2" transform="rotate(18 197 161)" fill="#EDEDED" stroke="#555" stroke-width=".8"/>
+              <circle cx="200" cy="26" r="6" fill="#F5F5F5" stroke="#555" stroke-width=".8"/>
+            </svg>
             <button onClick="{{c.open}}" class="gph-open" style="position:absolute;right:0;bottom:8px;text-align:right;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;font-weight:500">{{L_open}}</button>
           </div>
         </sc-for>
