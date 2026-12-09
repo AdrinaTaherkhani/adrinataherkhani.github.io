@@ -70,7 +70,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .vy-t{position:absolute;left:50%;top:50%;width:132px;transform:translate(-50%,-50%);text-align:center;font-family:'Bodoni Moda',serif;font-style:normal;font-size:17px;line-height:1.15;color:#FFFFFF;text-shadow:0 1px 8px rgba(0,0,0,.75)}
 @keyframes vySpin{to{transform:rotate(360deg)}}
 .vy:hover{transform:scale(1.035);box-shadow:0 16px 30px rgba(0,0,0,.32),0 3px 6px rgba(0,0,0,.22)}
-.vy:hover .vy-disc{animation:vySpin 1.8s linear infinite;filter:grayscale(1) contrast(1.08) brightness(.9)}
+.gph:hover .vy-disc{filter:grayscale(1) contrast(1.08) brightness(.9)}
 /* zoom: each part answers the cursor before it is tapped, and a small tag follows the pointer */
 body.spread:not(.zoomed) .zz{transition:box-shadow .35s,background-color .35s}
 body.spread:not(.zoomed) .zz:hover{box-shadow:inset 0 0 0 1px rgba(17,17,17,.28);background-color:rgba(17,17,17,.018)}
@@ -88,7 +88,6 @@ body.gwhirl [data-card] img{filter:blur(1px)}
 /* records can be grabbed and turned by hand; holding one stops it like a hand on vinyl */
 .vy{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .vy.grab{cursor:grabbing}
-.vy.grab .vy-disc{animation-play-state:paused}
 /* contact: the big C gives a little shake whenever the mouse is on it */
 .bigC{transform-origin:50% 62%}
 .bigC:hover{animation:cshake 1.5s cubic-bezier(.36,.07,.19,.97) infinite}
@@ -948,19 +947,35 @@ window.addEventListener('touchstart', e => { if (e.touches.length === 2 && docum
 window.addEventListener('touchmove', e => { if (e.touches.length !== 2 || !pd) return; e.preventDefault(); const r = pdist(e) / pd;
   if (r < 0.72) { pd = 0; stepBack(); } else if (r > 1.35) { pd = 0; if (!comp.state.zoom && pz) pz.click(); } }, { passive: false });
 window.addEventListener('touchend', e => { if (e.touches.length < 2) pd = 0; }, { passive: true });
-// blog records: grab one and turn it with the mouse (or a finger); it coasts on after you let go. The hover spin stays as it was
+// blog gramophones: with the mouse on one, the motor starts and the record winds up to 33 1/3.
+// Grab the record to turn it yourself - faster, slower, held still or backwards. Let go and the motor brings it back to speed;
+// move away and it winds down to a stop
 (function(){
-  let d = null, block = false; const ROT = [0, 0, 0], VEL = [0, 0, 0], RAF = [0, 0, 0];
+  const A = [0, 0, 0], V = [0, 0, 0], RPM = 360 * (100 / 3) / 60 / 60, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let over = -1, d = null, block = false;
   const ang = (e, r) => Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
-  const put = i => stage.style.setProperty('--spin' + i, ROT[i].toFixed(1) + 'deg');
-  document.addEventListener('pointerdown', e => { const v = e.target.closest && e.target.closest('.vy'); if (!v) return; const i = +v.dataset.i || 0; cancelAnimationFrame(RAF[i]);
-    const r = v.getBoundingClientRect(); d = { v, i, r, a: ang(e, r), moved: 0, t: performance.now() }; VEL[i] = 0; }, true);
+  const which = el => { const g = el && el.closest && el.closest('.gph'), b = g && g.querySelector('.vy'); return b ? +b.dataset.i || 0 : -1; };
+  window.addEventListener('mousemove', e => { over = which(e.target); }, { passive: true });
+  document.addEventListener('mouseleave', () => { over = -1; });
+  document.addEventListener('focusin', e => { const i = which(e.target); if (i >= 0) over = i; });
+  document.addEventListener('pointerdown', e => { const v = e.target.closest && e.target.closest('.vy'); if (!v) return; const i = +v.dataset.i || 0;
+    d = { v, i, r: v.getBoundingClientRect(), a: ang(e, v.getBoundingClientRect()), moved: 0, t: performance.now() }; }, true);
   window.addEventListener('pointermove', e => { if (!d) return; const a = ang(e, d.r); let da = a - d.a; if (da > 180) da -= 360; if (da < -180) da += 360;
-    d.a = a; ROT[d.i] += da; d.moved += Math.abs(da); const now = performance.now(); VEL[d.i] = da * 16 / Math.max(8, now - d.t); d.t = now; put(d.i);
-    if (d.moved > 6) d.v.classList.add('grab'); }, { passive: true });
-  const end = () => { if (!d) return; const { v, i } = d; block = d.moved > 6; v.classList.remove('grab'); if (performance.now() - d.t > 90) VEL[i] = 0; d = null;
-    (function coast(){ if (Math.abs(VEL[i]) < 0.04) return; ROT[i] += VEL[i]; VEL[i] *= 0.955; put(i); RAF[i] = requestAnimationFrame(coast); })(); };
+    const now = performance.now(), dt = Math.max(8, now - d.t); d.a = a; d.t = now; A[d.i] += da; d.moved += Math.abs(da);
+    V[d.i] = V[d.i] * 0.4 + (da * 16 / dt) * 0.6; if (d.moved > 6) d.v.classList.add('grab'); }, { passive: true });
+  const end = () => { if (!d) return; const { v, i } = d; block = d.moved > 6; v.classList.remove('grab'); if (performance.now() - d.t > 90) V[i] *= 0.2; d = null; };
   window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+  (function tick(){
+    for (let i = 0; i < 3; i++) {
+      if (!(d && d.i === i)) {
+        if (over === i && !calm) V[i] += (RPM - V[i]) * 0.035;   // the motor: winds up, and pulls a pushed record back to speed
+        else { V[i] *= 0.965; if (Math.abs(V[i]) < 0.01) V[i] = 0; }   // no motor: it winds down
+        A[i] += V[i];
+      }
+      const s = (A[i] % 360).toFixed(2) + 'deg'; if (stage.style.getPropertyValue('--spin' + i) !== s) stage.style.setProperty('--spin' + i, s);
+    }
+    requestAnimationFrame(tick);
+  })();
   // a turn is not a tap: after turning a record, do not open it
   document.addEventListener('click', e => { if (block && e.target.closest && e.target.closest('.vy')) { e.preventDefault(); e.stopPropagation(); } block = false; }, true);
 })();
