@@ -82,7 +82,9 @@ function studio(){
   return s;
 }
 
-export function mount(canvas, texUrl){
+export function mount(canvas, texUrl, solo){
+  // solo: a shoe in the ordinary page (the About page, the home page on a phone); otherwise the one inside the newspaper
+  const active = () => solo ? canvas.offsetParent !== null : document.body.classList.contains('spread');
   const test = document.createElement('canvas'); if (!(test.getContext('webgl2') || test.getContext('webgl'))) return null;
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, premultipliedAlpha: true });
   renderer.setClearColor(0x000000, 0); renderer.outputColorSpace = SRGBColorSpace; renderer.toneMapping = ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -120,18 +122,19 @@ export function mount(canvas, texUrl){
   const hit1 = (cx, cy) => { const r = rect(); ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObject(shoe, true).length > 0; };
   const hit = e => hit1(e.clientX, e.clientY);
   // grabbing forgives a near miss, so the thin heel and the toe are easy to catch
-  const near = e => hit(e) || [[-14,0],[14,0],[0,-14],[0,14],[-10,-10],[10,10],[-10,10],[10,-10],[-7,0],[7,0],[0,-7],[0,7]].some(([a, b]) => hit1(e.clientX + a, e.clientY + b));
+  const near = e => hit(e) || [[-14,0],[14,0],[0,-14],[0,14],[-10,-10],[10,10],[-10,10],[10,-10],[-7,0],[7,0],[0,-7],[0,7],[-22,0],[22,0],[0,-22],[0,22]].some(([a, b]) => hit1(e.clientX + a, e.clientY + b));
   // past the end of the range it gives a little, like a hand meeting resistance, and never further
   const soft = (v, lo, hi) => v > hi ? hi + (1 - Math.exp(-(v - hi) * 1.2)) * 0.25 : v < lo ? lo - (1 - Math.exp(-(lo - v) * 1.2)) * 0.25 : v;
-  const onDown = e => { if (!ready || !document.body.classList.contains('spread') || !near(e)) return;
-    drag = { x: e.clientX, y: e.clientY, y0: aim.y, p0: aim.p }; moved = false; if (window.getSelection) window.getSelection().removeAllRanges();
-    document.body.classList.add('shoe-grab'); e.preventDefault(); };
+  const begin = p => { drag = { x: p.clientX, y: p.clientY, y0: aim.y, p0: aim.p }; moved = false; if (window.getSelection) window.getSelection().removeAllRanges(); document.body.classList.add('shoe-grab'); };
+  const follow = p => { const r = rect(), k = 5.5 / r.width;   // light to the touch: a small movement of the hand turns it
+    aim.y = soft(drag.y0 + (p.clientX - drag.x) * k, -MAXY, MAXY); aim.p = soft(drag.p0 + (p.clientY - drag.y) * k, MINP, MAXP);
+    if (Math.abs(p.clientX - drag.x) + Math.abs(p.clientY - drag.y) > 4) moved = true; };
+  const onDown = e => { if (e.pointerType === 'touch' || !ready || !active() || !near(e)) return; begin(e); e.preventDefault(); };
   const onMove = e => {
-    if (drag) { const r = rect(), k = 5.5 / r.width;   // light to the touch: a small movement of the hand turns it
-      aim.y = soft(drag.y0 + (e.clientX - drag.x) * k, -MAXY, MAXY); aim.p = soft(drag.p0 + (e.clientY - drag.y) * k, MINP, MAXP);
-      if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 4) moved = true; return; }
+    if (e.pointerType === 'touch') return;
+    if (drag) { follow(e); return; }
     const r = rect(), u = (e.clientX - r.left) / r.width, v = (e.clientY - r.top) / r.height;
-    hover = ready && u > 0.05 && u < 0.95 && v > 0.08 && v < 0.92 && document.body.classList.contains('spread');
+    hover = ready && u > 0.05 && u < 0.95 && v > 0.08 && v < 0.92 && active();
     document.body.classList.toggle('shoe-hover', hover && hit(e));
     // resting under the pointer it only leans a touch toward it
     aim.y = hover ? (u - 0.5) * 0.22 : 0; aim.p = hover ? (v - 0.5) * 0.12 : 0; };
@@ -139,13 +142,18 @@ export function mount(canvas, texUrl){
     if (moved) { const stop = e => { e.preventDefault(); e.stopPropagation(); }; document.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => document.removeEventListener('click', stop, true), 400); } };
   document.addEventListener('selectstart', e => { if (drag) e.preventDefault(); }, true);
   document.addEventListener('pointerdown', onDown, true); window.addEventListener('pointermove', onMove, { passive: true });
-  window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onUp);
+  window.addEventListener('pointerup', e => { if (e.pointerType !== 'touch') onUp(); }); window.addEventListener('pointercancel', e => { if (e.pointerType !== 'touch') onUp(); });
+  // fingers: a touch that lands on the shoe turns it (and does not scroll the page); a touch anywhere else scrolls as usual
+  document.addEventListener('touchstart', e => { if (e.touches.length !== 1 || !ready || !active()) return; const p = e.touches[0];
+    if (!near({ clientX: p.clientX, clientY: p.clientY })) return; e.preventDefault(); begin(p); }, { passive: false, capture: true });
+  document.addEventListener('touchmove', e => { if (!drag || !e.touches.length) return; e.preventDefault(); follow(e.touches[0]); }, { passive: false });
+  document.addEventListener('touchend', e => { if (drag && !e.touches.length) onUp(); }); document.addEventListener('touchcancel', () => { if (drag) onUp(); });
 
   // ---- drawing ----
   let w = 0, h = 0;
   const frame = () => {
     requestAnimationFrame(frame);
-    if (!ready || document.hidden || !document.body.classList.contains('spread')) return;
+    if (!ready || document.hidden || !active()) return;
     const r = rect(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
     if (r.right < 0 || r.bottom < 0 || r.left > innerWidth || r.top > innerHeight) return;   // off screen (zoomed elsewhere): draw nothing
     if (W > 0 && (Math.abs(W - w) > 2 || Math.abs(H - h) > 2)) { w = W; h = H; renderer.setSize(w, h, false); }
@@ -156,16 +164,22 @@ export function mount(canvas, texUrl){
     rig.quaternion.setFromEuler(e3.set(-ang.p, ang.y, 0));
     shadow.material.opacity = 1 - 0.55 * Math.min(1, Math.abs(ang.p) / 1.2);
     renderer.render(scene, camera);
-    if (!canvas.__shown) { canvas.__shown = true; requestAnimationFrame(() => document.body.classList.add('sh3d')); }
+    if (!canvas.__shown) { canvas.__shown = true; requestAnimationFrame(() => solo ? canvas.parentNode.classList.add('on') : document.body.classList.add('sh3d')); }
   };
   requestAnimationFrame(frame);
   return canvas;
 }
 
-// start once the page and its newspaper are on screen
+// start every shoe on the page: the one in the newspaper (once the newspaper is drawn) and any in the ordinary page
 function start(){
-  const c = document.querySelector('#stage canvas.shoe-gl'), im = document.querySelector('#stage .shoe3d img'); if (!c || !im) return false; if (c.__gl) return true; c.__gl = true;
-  try { mount(c, im.src.replace(/shoe-cut\.png$/, 'shoe-tex.jpg')); } catch (e) { console.warn('3D shoe unavailable', e); }   // if 3D cannot run, the photograph simply stays
-  return true;
+  let waiting = false;
+  for (const c of document.querySelectorAll('canvas.shoe-gl')) {
+    if (c.__gl) continue;
+    const solo = !c.closest('#stage'), im = solo ? c.parentNode.querySelector('img') : document.querySelector('#stage .shoe3d img');
+    if (!im) { waiting = true; continue; }
+    c.__gl = true;
+    try { mount(c, im.src.replace(/shoe-(cut\.png|tex\.jpg)$/, 'shoe-tex.jpg'), solo); } catch (e) { console.warn('3D shoe unavailable', e); }   // if 3D cannot run, the photograph simply stays
+  }
+  return !waiting && !!document.querySelector('#stage canvas.shoe-gl, canvas.shoe-gl');
 }
-if (!start()) { const iv = setInterval(() => { if (start()) clearInterval(iv); }, 300); }
+start(); let tries = 0; const iv = setInterval(() => { start(); if (++tries > 40 || (document.querySelector('#stage') ? document.querySelector('#stage canvas.shoe-gl') && document.querySelector('#stage canvas.shoe-gl').__gl : true)) clearInterval(iv); }, 300);
