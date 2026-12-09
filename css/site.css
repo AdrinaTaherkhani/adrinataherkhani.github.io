@@ -355,3 +355,20 @@ body.page .dots code{font:inherit;background:none;padding:0}
 .gmini .arm::before{content:'';position:absolute;left:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:#E8E8E8;box-shadow:0 0 0 .6px #555}
 .gmini .arm::after{content:'';position:absolute;left:-2px;bottom:-7px;width:6px;height:9px;border-radius:1px;background:#0A0A0A;box-shadow:0 0 0 .6px #6A6A6A}
 .gmini.on .arm{rotate:24deg}
+/* ---- gallery on the phone page: the photo in the middle of the screen over the blurred page ---- */
+.pv{position:fixed;inset:0;z-index:210;perspective:1100px;overflow:hidden}
+.pv[hidden]{display:none}
+.pv-back{position:absolute;inset:0;background:rgba(255,255,255,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;transition:opacity .35s}
+.pv.on .pv-back{opacity:1}
+.pv-stage{position:absolute;left:0;right:0;top:42%;height:0;transform-style:preserve-3d}
+.pv-card{position:absolute;left:50%;top:0;margin:0;width:min(72vw,420px);aspect-ratio:1/1.02;background:#111;box-shadow:0 24px 50px rgba(17,17,17,.25);opacity:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s}
+.pv-card img{display:block;width:100%;height:100%;object-fit:cover;transition:filter .2s}
+.pv.whirl .pv-card{transition:transform 80ms linear,opacity 80ms linear}
+.pv.whirl .pv-card img{filter:blur(1px)}
+.pv-q{position:absolute;left:24px;right:24px;top:calc(42% + min(37vw,215px) + 22px);margin:0;text-align:center;font:24px/1.2 'Bodoni Moda',serif;color:#111}
+.pv-n{position:absolute;left:0;right:0;bottom:7%;margin:0;text-align:center;font:500 10px 'Bodoni Moda',serif;letter-spacing:.2em;color:#111}
+.pv-x{position:absolute;top:14px;right:14px;z-index:3;padding:8px;background:none;border:0;color:#111;font:500 11px 'Bodoni Moda',serif;letter-spacing:.18em;text-transform:uppercase;cursor:pointer}
+.pv-h{position:absolute;top:0;bottom:0;width:50%;z-index:2;background:none;border:0;padding:0;-webkit-tap-highlight-color:transparent}
+.pv-l{left:0;cursor:w-resize}
+.pv-r{right:0;cursor:e-resize}
+@media (prefers-reduced-motion:reduce){.pv-card,.pv-back{transition:none}}
