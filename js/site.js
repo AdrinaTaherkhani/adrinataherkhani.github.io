@@ -226,14 +226,24 @@
       document.addEventListener('focusin', e => { over = find(e.target); });
       document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && !matchMedia('(hover:hover)').matches) return; const x = find(e.target); if (!x) return;
         const r = x.disc.getBoundingClientRect(); d = { x, r, a: ang(e, r), moved: 0, t: performance.now() }; });
-      window.addEventListener('pointermove', e => { if (!d) return; const a = ang(e, d.r); let da = a - d.a; if (da > 180) da -= 360; if (da < -180) da += 360;
+      const move = e => { if (!d) return; const a = ang(e, d.r); let da = a - d.a; if (da > 180) da -= 360; if (da < -180) da += 360;
         const now = performance.now(), dt = Math.max(8, now - d.t); d.a = a; d.t = now; d.x.a += da; d.moved += Math.abs(da);
-        d.x.v = d.x.v * 0.4 + (da * 16 / dt) * 0.6; if (d.moved > 6) d.x.b.classList.add('grab'); }, { passive: true });
+        d.x.v = d.x.v * 0.4 + (da * 16 / dt) * 0.6; if (d.moved > 6) d.x.b.classList.add('grab'); };
+      window.addEventListener('pointermove', move, { passive: true });
       const end = () => { if (!d) return; const { x } = d; block = d.moved > 6; x.b.classList.remove('grab'); if (performance.now() - d.t > 90) x.v *= 0.2; d = null; };
       window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+      // phones: a record plays while it is on screen, and a finger can spin it (a plain tap still opens it)
+      if (!matchMedia('(hover:hover)').matches) {
+        const io = new IntersectionObserver(es => es.forEach(en => { const x = discs.find(x => x.b === en.target); if (x) x.vis = en.intersectionRatio > 0.6; }), { threshold: [0, 0.6, 1] });
+        discs.forEach(x => io.observe(x.b));
+        document.addEventListener('touchstart', e => { const x = discs.find(x => x.b.contains(e.target)); if (!x || e.touches.length !== 1) return; e.preventDefault();
+          const r = x.disc.getBoundingClientRect(); d = { x, r, a: ang(e.touches[0], r), moved: 0, t: performance.now() }; }, { passive: false, capture: true });
+        document.addEventListener('touchmove', e => { if (!d || !e.touches.length) return; e.preventDefault(); move(e.touches[0]); }, { passive: false });
+        document.addEventListener('touchend', () => { if (!d) return; const x = d.x, tap = d.moved <= 6; end(); block = false; if (tap) x.b.click(); });
+      }
       (function tick(){
         for (const x of discs) {
-          if (!(d && d.x === x)) { if (over === x && !calm) x.v += (RPM - x.v) * 0.035; else { x.v *= 0.965; if (Math.abs(x.v) < 0.01) x.v = 0; } x.a += x.v; }
+          if (!(d && d.x === x)) { if ((over === x || x.vis) && !calm) x.v += (RPM - x.v) * 0.035; else { x.v *= 0.965; if (Math.abs(x.v) < 0.01) x.v = 0; } x.a += x.v; }
           const s = (x.a % 360).toFixed(2) + 'deg'; if (x.disc.style.getPropertyValue('--spin') !== s) x.disc.style.setProperty('--spin', s);
         }
         requestAnimationFrame(tick);
