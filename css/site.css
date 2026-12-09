@@ -336,3 +336,9 @@ body.page .dots code{font:inherit;background:none;padding:0}
 .lt-st{font-size:13px;line-height:1.4;margin:12px 0 0}
 @media (max-width:520px){.lt-card{padding:28px 22px 24px}.lt-h{font-size:32px}}
 @media (prefers-reduced-motion:reduce){.lt-card,.lt-back{transition:none}}
+/* ---- the 3D shoe in the ordinary page (About, and the home page on a phone); the photo shows until it is ready ---- */
+.mag .shoe.shoe-solo{position:relative;aspect-ratio:598/460;mix-blend-mode:normal}
+.shoe-solo img{display:block;width:100%;height:auto;transition:opacity .4s}
+.shoe-solo .shoe-gl{position:absolute;left:-19.49%;top:-25.38%;width:139.21%;height:151.06%;pointer-events:none;opacity:0;transition:opacity .6s;z-index:1}
+.shoe-solo.on .shoe-gl{opacity:1}
+.shoe-solo.on img{opacity:0}
