@@ -91,9 +91,9 @@ body.gwhirl [data-card] img{filter:blur(1px)}
 /* contact: the big C gives a little shake whenever the mouse is on it */
 .bigC{transform-origin:50% 62%}
 .bigC:hover{animation:cshake 1.5s cubic-bezier(.36,.07,.19,.97) infinite}
-/* blog: each record sits on a small gramophone - dark wooden case, platter, silver horn */
+/* blog: each record sits on a small 1930s portable gramophone - black case, hairline border, folded crank, speed dial */
 .gph .vy-t{width:124px;font-size:16px}
-.gph-body{filter:drop-shadow(0 8px 14px rgba(0,0,0,.22))}
+.gph-body{filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
 /* the tone arm swings onto the record while the mouse is on its gramophone */
 .gph-arm{transform-origin:200px 26px;transition:rotate .8s cubic-bezier(.3,.7,.2,1)}
 .gph:hover .gph-arm,.gph:focus-within .gph-arm{rotate:18deg}
@@ -356,17 +356,20 @@ em,cite{font-style:normal}</style>
           <div class="gph" style="position:relative;width:316px;height:226px;flex:none">
             <svg class="gph-body" viewBox="0 0 316 226" width="316" height="226" aria-hidden="true" style="position:absolute;left:0;top:0;overflow:visible">
               <defs>
-                <linearGradient id="gpw{{c.i}}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3a3a"/><stop offset=".5" stop-color="#1c1c1c"/><stop offset="1" stop-color="#0e0e0e"/></linearGradient>
-                <linearGradient id="gpm{{c.i}}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FAFAFA"/><stop offset=".45" stop-color="#B9B9B9"/><stop offset=".7" stop-color="#ECECEC"/><stop offset="1" stop-color="#8A8A8A"/></linearGradient>
-                <radialGradient id="gpb{{c.i}}" cx=".42" cy=".5" r=".6"><stop offset="0" stop-color="#0A0A0A"/><stop offset=".55" stop-color="#3C3C3C"/><stop offset="1" stop-color="#C8C8C8"/></radialGradient>
+                <linearGradient id="gpw{{c.i}}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262626"/><stop offset="1" stop-color="#0D0D0D"/></linearGradient>
+                <linearGradient id="gpm{{c.i}}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7F7F7"/><stop offset=".5" stop-color="#A9A9A9"/><stop offset="1" stop-color="#E2E2E2"/></linearGradient>
               </defs>
-              <rect x="4" y="6" width="214" height="214" rx="8" fill="url(#gpw{{c.i}})"/>
-              <rect x="10" y="12" width="202" height="202" rx="5" fill="none" stroke="rgba(255,255,255,.14)"/>
-              <circle cx="16" cy="18" r="2" fill="#777"/><circle cx="206" cy="18" r="2" fill="#777"/><circle cx="16" cy="208" r="2" fill="#777"/><circle cx="206" cy="208" r="2" fill="#777"/>
-              <circle cx="111" cy="113" r="99" fill="#080808" stroke="#3a3a3a" stroke-width="1.5"/>
-              <path d="M193,19 C222,12 246,4 262,-2 L314,114 C276,84 236,50 205,35 Z" fill="url(#gpm{{c.i}})" stroke="#666" stroke-width=".8"/>
-              <ellipse cx="288" cy="56" rx="22" ry="64" transform="rotate(-25 288 56)" fill="url(#gpb{{c.i}})" stroke="#F4F4F4" stroke-width="2.5"/>
-              <circle cx="200" cy="26" r="13" fill="url(#gpm{{c.i}})" stroke="#555" stroke-width=".8"/>
+              <rect x="4" y="6" width="244" height="214" rx="3" fill="url(#gpw{{c.i}})"/>
+              <rect x="9.5" y="11.5" width="233" height="203" rx="1.5" fill="none" stroke="rgba(255,255,255,.22)" stroke-width=".8"/>
+              <rect x="12.5" y="14.5" width="227" height="197" rx="1" fill="none" stroke="rgba(255,255,255,.08)" stroke-width=".6"/>
+              <circle cx="111" cy="113" r="102.5" fill="none" stroke="rgba(255,255,255,.12)" stroke-width=".6"/>
+              <circle cx="111" cy="113" r="99" fill="#070707" stroke="#2E2E2E" stroke-width="1"/>
+              <path d="M248,150 H258 V172" fill="none" stroke="url(#gpm{{c.i}})" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="258" cy="175" r="3.2" fill="#E8E8E8" stroke="#555" stroke-width=".6"/>
+              <circle cx="228" cy="200" r="6" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".8"/>
+              <path d="M228,200 L231.5,196" stroke="rgba(255,255,255,.6)" stroke-width=".9" stroke-linecap="round"/>
+              <circle cx="220" cy="34" r="11" fill="url(#gpm{{c.i}})" stroke="#4A4A4A" stroke-width=".7"/>
+              <circle cx="220" cy="34" r="6.5" fill="none" stroke="#6A6A6A" stroke-width=".6"/>
             </svg>
             <button onClick="{{c.open}}" aria-label="{{c.title}}" class="vy" data-i="{{c.i}}" style="position:absolute;left:18px;top:20px;width:186px;height:186px;border-radius:50%;overflow:hidden">
               <span class="vy-disc" aria-hidden="true" style="background-image:url('{{c.img}}');rotate:var(--spin{{c.i}},0deg)"></span>
