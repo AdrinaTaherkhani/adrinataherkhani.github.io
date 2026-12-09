@@ -920,12 +920,14 @@ window.addEventListener('mousemove', e => { zcur.style.setProperty('--cx', e.cli
   else if (hint) zcur.textContent = tr ? 'Uzaklaştırmak için aşağı kaydır −' : 'Scroll down or double-click to zoom out −';
   const half = e.target.closest && e.target.closest('.ph-half');
   if (half) zcur.textContent = half.dataset.dir === '1' ? (tr ? 'Sonraki ›' : 'Next ›') : (tr ? '‹ Önceki' : '‹ Previous');
-  zcur.classList.toggle('on', on || hint || !!half); });
+  const shoe = document.body.classList.contains('shoe-hover') || document.body.classList.contains('shoe-grab');
+  if (shoe) zcur.textContent = tr ? 'Ayakkabıyı çevir ↻' : 'Drag to turn ↻';
+  zcur.classList.toggle('on', on || hint || !!half || shoe); });
 document.addEventListener('mouseleave', () => zcur.classList.remove('on'));
 // the view follows the mouse. On the full sheet, the paper leans toward where you look;
 // zoomed in, the middle stays calm and pushing toward an edge carries you that way across the whole spread
 let MX = 0.5, MY = 0.5, mIn = false;
-window.addEventListener('mousemove', e => { MX = e.clientX / innerWidth; MY = e.clientY / innerHeight; mIn = true; }, { passive: true });
+window.addEventListener('mousemove', e => { if (document.body.classList.contains('shoe-grab') || document.querySelector('#stage .vy.grab')) return; MX = e.clientX / innerWidth; MY = e.clientY / innerHeight; mIn = true; }, { passive: true }); // hold the view still while turning the shoe or a record
 document.addEventListener('mouseleave', () => { mIn = false; });
 const smooth = v => v * v * (3 - 2 * v);
 (function panTick(){
@@ -1025,5 +1027,6 @@ window.addEventListener('dblclick', e => { if (!document.body.classList.contains
 }
 </script>
 <script src="js/site.js"></script>
+<script type="module" src="js/shoe3d.js"></script>
 </body>
 </html>
