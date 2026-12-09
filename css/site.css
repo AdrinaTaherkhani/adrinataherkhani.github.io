@@ -172,7 +172,7 @@ body.page pre code{background:none;color:inherit;padding:0;font-size:14px}
 .ed-gal{grid-template-columns:1fr 1fr}
 .ed-gal img{aspect-ratio:1;object-fit:cover;width:100%}
 .ed-gal span{display:block;font-style:normal;font-size:14px;margin-top:4px}
-.ed-posts a{display:grid;grid-template-columns:64px 1fr;gap:4px 14px;align-items:center}
+.ed-posts a{display:grid;grid-template-columns:92px 1fr;gap:4px 14px;align-items:center}
 .circ{grid-row:span 2;width:64px;height:64px;border-radius:50%;background:#E6E6E6;position:relative}
 .circ::after{content:'';position:absolute;left:28px;top:28px;width:8px;height:8px;border-radius:50%;background:var(--ink)}
 .ed-posts strong{font:20px 'Bodoni Moda',serif}
@@ -342,3 +342,16 @@ body.page .dots code{font:inherit;background:none;padding:0}
 .shoe-solo .shoe-gl{position:absolute;left:-19.49%;top:-25.38%;width:139.21%;height:151.06%;pointer-events:none;opacity:0;transition:opacity .6s;z-index:1}
 .shoe-solo.on .shoe-gl{opacity:1}
 .shoe-solo.on img{opacity:0}
+/* ---- blog on the phone page: each post has a small 1930s gramophone whose record plays while it is on screen ---- */
+.gmini{grid-row:span 2;position:relative;width:92px;height:92px;border-radius:3px;background:linear-gradient(#262626,#0D0D0D);box-shadow:inset 0 0 0 3px #111,inset 0 0 0 3.6px rgba(255,255,255,.18),0 4px 10px rgba(0,0,0,.2)}
+.gmini .rec{position:absolute;left:7px;top:9px;width:74px;height:74px;border-radius:50%;rotate:var(--spin,0deg);touch-action:none;
+  background:repeating-radial-gradient(circle,rgba(0,0,0,0) 0 1.2px,rgba(0,0,0,.22) 1.2px 1.9px),radial-gradient(circle,rgba(0,0,0,.4) 0 40%,rgba(0,0,0,.15) 70%,rgba(0,0,0,.45) 100%),var(--img) center/cover,#111;
+  filter:grayscale(1) brightness(.85);box-shadow:0 0 0 2px #070707}
+.gmini .rec[data-i="0"]{--img:url(../img/disc1.jpg)}
+.gmini .rec[data-i="1"]{--img:url(../img/disc2.jpg)}
+.gmini .rec[data-i="2"]{--img:url(../img/disc3.jpg)}
+.gmini .rec::after{content:'';position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#EDEDED}
+.gmini .arm{position:absolute;right:9px;top:8px;width:2px;height:46px;background:#DCDCDC;border-radius:2px;transform-origin:50% 0;transition:rotate .8s cubic-bezier(.3,.7,.2,1)}
+.gmini .arm::before{content:'';position:absolute;left:-3px;top:-3px;width:8px;height:8px;border-radius:50%;background:#E8E8E8;box-shadow:0 0 0 .6px #555}
+.gmini .arm::after{content:'';position:absolute;left:-2px;bottom:-7px;width:6px;height:9px;border-radius:1px;background:#0A0A0A;box-shadow:0 0 0 .6px #6A6A6A}
+.gmini.on .arm{rotate:24deg}
