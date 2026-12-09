@@ -207,9 +207,9 @@
       if (first) { first.focus(); return; }
       location.href = 'mailto:' + TO + '?subject=' + encodeURIComponent(s || T.subj) + '&body=' + encodeURIComponent(T.dear + '\n\n' + x + '\n\n— ' + n + ' (' + m + ')');
       st.textContent = T.ok; });
-    // the whole contact column is the way in; only the e-mail, GitHub and Instagram links keep their own job
-    document.addEventListener('click', e => { const z = e.target.closest && e.target.closest('.zc'); if (!z) return;
-      const a = e.target.closest('a'); if (a && !a.classList.contains('zc-cta')) return;
+    // the whole contact column (and the contact part on a phone) is the way in; only the e-mail, GitHub and Instagram links keep their own job
+    document.addEventListener('click', e => { const z = e.target.closest && e.target.closest('.zc, .ed-contact'); if (!z) return;
+      const a = e.target.closest('a'); if (a && !a.classList.contains('zc-cta') && !a.matches('.ed-contact .btn')) return;
       e.preventDefault(); e.stopPropagation(); open(); }, true);
   }
 
