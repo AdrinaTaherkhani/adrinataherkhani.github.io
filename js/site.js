@@ -273,4 +273,40 @@
       })();
     }
   }
+
+  // ---- gallery on the phone page: tap a photo and it opens in the middle of the screen over the blurred page;
+  //      the photos whirl past, then land on the one tapped. Tap the left or right half to turn, or swipe ----
+  {
+    const links = [...document.querySelectorAll('.ed-gal a')];
+    if (links.length) {
+      const items = links.map(a => { const im = a.querySelector('img'), s = a.querySelector('span'); return { src: im.src, q: s ? s.textContent : '' }; }), N = items.length;
+      const ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+      const box = document.createElement('div'); box.className = 'pv'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+      box.innerHTML = '<div class="pv-back"></div><div class="pv-stage">' + items.map(it => '<figure class="pv-card"><img src="' + it.src + '" alt=""></figure>').join('') + '</div>'
+        + '<p class="pv-q" aria-live="polite"></p><p class="pv-n"></p>'
+        + '<button type="button" class="pv-h pv-l" aria-label="' + (tr ? 'Önceki fotoğraf' : 'Previous photograph') + '"></button>'
+        + '<button type="button" class="pv-h pv-r" aria-label="' + (tr ? 'Sonraki fotoğraf' : 'Next photograph') + '"></button>'
+        + '<button type="button" class="pv-x">' + (tr ? 'Kapat ✕' : 'Close ✕') + '</button>';
+      document.body.appendChild(box);
+      const cards = [...box.querySelectorAll('.pv-card')]; let cur = 0, busy = false, back = null;
+      const place = () => { cards.forEach((c, i) => { let k = i - cur; if (k > N / 2) k -= N; if (k < -N / 2) k += N; const a = Math.abs(k);
+          c.style.transform = 'translate(-50%,-50%) translateX(' + (k * 62) + '%) translateZ(' + (-a * 220) + 'px) rotateY(' + (-k * 48) + 'deg)';
+          c.style.opacity = a > 1 ? 0 : (a === 1 ? 0.6 : 1); c.style.zIndex = 10 - a; });
+        box.querySelector('.pv-q').textContent = items[cur].q; box.querySelector('.pv-n').textContent = ROM[cur] + ' / ' + ROM[N - 1]; };
+      const step = s => { if (busy) return; cur = (cur + s + N) % N; place(); };
+      const open = i => { back = document.activeElement; box.hidden = false; document.documentElement.style.overflow = 'hidden';
+        requestAnimationFrame(() => box.classList.add('on'));
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) { cur = i; place(); return; }
+        busy = true; box.classList.add('whirl'); let k = 1; cur = (i + k) % N; place();
+        const iv = setInterval(() => { k++; if (k < N) { cur = (i + k) % N; place(); } else { clearInterval(iv); box.classList.remove('whirl'); cur = i; place(); setTimeout(() => { busy = false; }, 450); } }, 80); };
+      const close = () => { box.classList.remove('on'); document.documentElement.style.overflow = ''; setTimeout(() => { box.hidden = true; }, 350); if (back && back.focus) back.focus({ preventScroll: true }); };
+      links.forEach((a, i) => a.addEventListener('click', e => { e.preventDefault(); open(i); }));
+      box.querySelector('.pv-l').addEventListener('click', () => step(-1));
+      box.querySelector('.pv-r').addEventListener('click', () => step(1));
+      box.querySelector('.pv-x').addEventListener('click', close);
+      let sx = null; box.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+      box.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) { e.preventDefault(); step(dx < 0 ? 1 : -1); } });
+      document.addEventListener('keydown', e => { if (box.hidden) return; if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); });
+    }
+  }
 }
