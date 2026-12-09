@@ -309,4 +309,16 @@
       document.addEventListener('keydown', e => { if (box.hidden) return; if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1); });
     }
   }
+
+  // ---- the big C gives one shake when it comes into view, and again when tapped ----
+  {
+    const cs = document.querySelectorAll('.bigc');
+    if (cs.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const shake = c => { c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); };
+      cs.forEach(c => c.addEventListener('animationend', () => c.classList.remove('shake')));
+      const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) shake(en.target); }), { threshold: 0.6 });
+      cs.forEach(c => io.observe(c));
+      document.addEventListener('touchstart', e => { const c = e.target.closest && e.target.closest('.bigc'); if (c) shake(c); }, { passive: true });
+    }
+  }
 }
