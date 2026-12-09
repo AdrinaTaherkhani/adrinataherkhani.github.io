@@ -213,21 +213,33 @@
       e.preventDefault(); e.stopPropagation(); open(); }, true);
   }
 
-  // ---- blog records: grab one and turn it by hand; it coasts on after you let go ----
+  // ---- blog records: with the mouse on one, the motor winds it up to 33 1/3; grab it to turn it faster, slower or backwards.
+  //      let go and the motor brings it back to speed; move away and it winds down ----
   {
-    let d = null, block = false;
-    const ang = (e, r) => Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
-    document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && !matchMedia('(hover:hover)').matches) return;
-      const b = e.target.closest && e.target.closest('.jc:not(.mini)'), disc = b && b.querySelector('.jc-disc'); if (!disc) return;
-      cancelAnimationFrame(disc._raf); const r = disc.getBoundingClientRect(); disc._rot = disc._rot || 0;
-      d = { b, disc, r, a: ang(e, r), moved: 0, vel: 0, t: performance.now() }; });
-    window.addEventListener('pointermove', e => { if (!d) return; const a = ang(e, d.r); let da = a - d.a; if (da > 180) da -= 360; if (da < -180) da += 360;
-      d.a = a; d.disc._rot += da; d.moved += Math.abs(da); const now = performance.now(); d.vel = da * 16 / Math.max(8, now - d.t); d.t = now;
-      d.disc.style.setProperty('--spin', d.disc._rot.toFixed(1) + 'deg'); if (d.moved > 6) d.b.classList.add('grab'); }, { passive: true });
-    const end = () => { if (!d) return; const { b, disc } = d; let vel = performance.now() - d.t > 90 ? 0 : d.vel; block = d.moved > 6; b.classList.remove('grab'); d = null;
-      (function coast(){ if (Math.abs(vel) < 0.04) return; disc._rot += vel; vel *= 0.955; disc.style.setProperty('--spin', disc._rot.toFixed(1) + 'deg'); disc._raf = requestAnimationFrame(coast); })(); };
-    window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
-    // a turn is not a tap: after turning a record, do not open it
-    document.addEventListener('click', e => { if (block && e.target.closest && e.target.closest('.jc')) { e.preventDefault(); e.stopImmediatePropagation(); } block = false; }, true);
+    const discs = [...document.querySelectorAll('.jc:not(.mini)')].map(b => ({ b, disc: b.querySelector('.jc-disc'), a: 0, v: 0 })).filter(x => x.disc);
+    if (discs.length) {
+      const RPM = 360 * (100 / 3) / 60 / 60, calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let over = null, d = null, block = false;
+      const ang = (e, r) => Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+      const find = el => discs.find(x => el && x.b.contains(el)) || null;
+      window.addEventListener('mousemove', e => { over = find(e.target); }, { passive: true });
+      document.addEventListener('mouseleave', () => { over = null; });
+      document.addEventListener('focusin', e => { over = find(e.target); });
+      document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && !matchMedia('(hover:hover)').matches) return; const x = find(e.target); if (!x) return;
+        const r = x.disc.getBoundingClientRect(); d = { x, r, a: ang(e, r), moved: 0, t: performance.now() }; });
+      window.addEventListener('pointermove', e => { if (!d) return; const a = ang(e, d.r); let da = a - d.a; if (da > 180) da -= 360; if (da < -180) da += 360;
+        const now = performance.now(), dt = Math.max(8, now - d.t); d.a = a; d.t = now; d.x.a += da; d.moved += Math.abs(da);
+        d.x.v = d.x.v * 0.4 + (da * 16 / dt) * 0.6; if (d.moved > 6) d.x.b.classList.add('grab'); }, { passive: true });
+      const end = () => { if (!d) return; const { x } = d; block = d.moved > 6; x.b.classList.remove('grab'); if (performance.now() - d.t > 90) x.v *= 0.2; d = null; };
+      window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+      (function tick(){
+        for (const x of discs) {
+          if (!(d && d.x === x)) { if (over === x && !calm) x.v += (RPM - x.v) * 0.035; else { x.v *= 0.965; if (Math.abs(x.v) < 0.01) x.v = 0; } x.a += x.v; }
+          const s = (x.a % 360).toFixed(2) + 'deg'; if (x.disc.style.getPropertyValue('--spin') !== s) x.disc.style.setProperty('--spin', s);
+        }
+        requestAnimationFrame(tick);
+      })();
+      // a turn is not a tap: after turning a record, do not open it
+      document.addEventListener('click', e => { if (block && e.target.closest && e.target.closest('.jc')) { e.preventDefault(); e.stopImmediatePropagation(); } block = false; }, true);
+    }
   }
 }
