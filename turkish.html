@@ -102,6 +102,11 @@ body.gwhirl [data-card] img{filter:blur(1px)}
 .sh-rig img{filter:drop-shadow(0 calc(var(--shk,0) * 22px) calc(var(--shk,0) * 18px) rgba(0,0,0,.28))}
 body.shoe-hover,body.shoe-hover *{cursor:grab!important}
 body.shoe-grab,body.shoe-grab *{cursor:grabbing!important}
+/* the 3D shoe takes over from the photo once it is ready (the photo stays if 3D cannot run) */
+.shoe-gl{opacity:0;transition:opacity .6s}
+body.sh3d .shoe-gl{opacity:1}
+body.sh3d .shoe3d img,body.sh3d .shoe-refl{opacity:0!important;transition:opacity .4s}
+body.shoe-grab{user-select:none;-webkit-user-select:none}
 /* projects: lift + image push on hover, cards rise in when the part is zoomed, pop-up flips up */
 .pc{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 .pc:hover{transform:translateY(-7px)}
@@ -225,8 +230,9 @@ em,cite{font-style:normal}</style>
     <div class="shoe3d" style="position:absolute;left:88px;top:96px;width:431px;height:331px;perspective:900px;pointer-events:none">
       <div class="sh-rig"><img src="img/shoe-cut.png" alt="Black patent stiletto pump, side view" style="position:absolute;inset:0;width:100%;height:100%"></div>
     </div>
+    <canvas class="shoe-gl" data-keep aria-hidden="true" style="position:absolute;left:4px;top:12px;width:600px;height:500px;pointer-events:none"></canvas>
     <div aria-hidden="true" style="position:absolute;left:0;right:0;top:423px;height:1px;background:#BDBDBD"></div>
-    <div aria-hidden="true" style="position:absolute;left:88px;top:424px;width:431px;height:48px;overflow:hidden;opacity:0.13;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)">
+    <div aria-hidden="true" class="shoe-refl" style="position:absolute;left:88px;top:424px;width:431px;height:48px;overflow:hidden;opacity:0.13;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)">
       <img src="img/shoe.jpg" alt="" style="position:absolute;left:0;top:-5px;width:431px;height:331px;transform:scaleY(-1);transform-origin:top;mix-blend-mode:multiply">
     </div>
 
@@ -590,6 +596,7 @@ function morph(a, b){
     const x = ac[i], y = bc[i];
     if (!x){ a.appendChild(y); wireAll(y); continue; }
     if (x.nodeType !== y.nodeType || (x.nodeType === 1 && (x.localName !== y.localName || x.namespaceURI !== y.namespaceURI))){ a.replaceChild(y, x); wireAll(y); continue; }
+    if (x.nodeType === 1 && x.hasAttribute('data-keep') && y.nodeType === 1 && y.hasAttribute('data-keep')) continue; // drawn by its own script (the 3D shoe): leave it be
     if (x.nodeType === 3 || x.nodeType === 1) morph(x, y);
   }
   while (ac.length > bc.length) a.removeChild(a.lastChild);
