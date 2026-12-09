@@ -132,6 +132,7 @@ export function mount(canvas){
     requestAnimationFrame(frame);
     if (document.hidden || !document.body.classList.contains('spread')) return;
     const r = rect(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+    if (r.right < 0 || r.bottom < 0 || r.left > innerWidth || r.top > innerHeight) return;   // off screen (zoomed elsewhere): draw nothing
     if (W > 0 && (Math.abs(W - w) > 2 || Math.abs(H - h) > 2)) { w = W; h = H; renderer.setSize(w, h, false); }
     if (!drag) {
       if (Math.abs(vx) + Math.abs(vy) > 0.0004) { spin(vx, vy); vx *= 0.94; vy *= 0.94; lastTouch = now; }   // it keeps turning a little after a flick
