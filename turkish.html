@@ -94,7 +94,7 @@ body.gwhirl [data-card] img{filter:blur(1px)}
 /* blog: each record sits on a small 1930s portable gramophone - black case, hairline border, folded crank, speed dial */
 .gph .vy-t{width:124px;font-size:16px}
 .gph-body{filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
-/* the slim tone arm with its round sound box swings onto the record while the mouse is on its gramophone */
+/* the slim tone arm with its small black head swings onto the record while the mouse is on its gramophone */
 .gph-arm{transform-origin:220px 34px;transition:rotate .8s cubic-bezier(.3,.7,.2,1)}
 .gph:hover .gph-arm,.gph:focus-within .gph-arm{rotate:22deg}
 /* the shoe is a cut-out that can lean and turn in 3D */
@@ -379,9 +379,7 @@ em,cite{font-style:normal}</style>
             <svg class="gph-arm" viewBox="0 0 316 226" width="316" height="226" aria-hidden="true" style="position:absolute;left:0;top:0;overflow:visible;pointer-events:none">
               <path d="M220,34 L222,116 Q223,140 214,150" fill="none" stroke="#E6E6E6" stroke-width="3.2" stroke-linecap="round"/>
               <path d="M220,34 L222,116 Q223,140 214,150" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1" stroke-linecap="round" transform="translate(1,0)"/>
-              <circle cx="212" cy="158" r="11" fill="#F1F1F1" stroke="#3A3A3A" stroke-width=".8"/>
-              <circle cx="212" cy="158" r="7.5" fill="none" stroke="#7A7A7A" stroke-width=".7"/>
-              <circle cx="212" cy="158" r="2" fill="#2A2A2A"/>
+              <rect x="207.5" y="149" width="7" height="12" rx="1" transform="rotate(42 211 155)" fill="#0A0A0A" stroke="#6A6A6A" stroke-width=".6"/>
               <circle cx="220" cy="34" r="3.5" fill="#F5F5F5" stroke="#444" stroke-width=".6"/>
             </svg>
             <button onClick="{{c.open}}" class="gph-open" style="position:absolute;right:0;bottom:8px;text-align:right;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;font-weight:500">{{L_open}}</button>
