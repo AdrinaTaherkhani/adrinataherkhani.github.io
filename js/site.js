@@ -242,4 +242,35 @@
       document.addEventListener('click', e => { if (block && e.target.closest && e.target.closest('.jc')) { e.preventDefault(); e.stopImmediatePropagation(); } block = false; }, true);
     }
   }
+
+  // ---- blog on the phone page: small gramophones. A record plays while it is on screen (or under the mouse);
+  //      a finger can spin it any way, and a plain tap still opens the post ----
+  {
+    const recs = [...document.querySelectorAll('.gmini')].map(g => ({ g, r: g.querySelector('.rec'), a: 0, v: 0, vis: false, hov: false })).filter(x => x.r);
+    if (recs.length) {
+      const RPM = 360 * (100 / 3) / 60 / 60, calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let d = null;
+      const io = new IntersectionObserver(es => es.forEach(en => { const x = recs.find(x => x.g === en.target); if (x) x.vis = en.intersectionRatio > 0.6; }), { threshold: [0, 0.6, 1] });
+      recs.forEach(x => { io.observe(x.g); x.g.addEventListener('mouseenter', () => { x.hov = true; }); x.g.addEventListener('mouseleave', () => { x.hov = false; }); });
+      const ang = (p, r) => Math.atan2(p.clientY - (r.top + r.height / 2), p.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+      const begin = (x, p) => { const r = x.r.getBoundingClientRect(); d = { x, r, a: ang(p, r), moved: 0, t: performance.now() }; };
+      const move = p => { const a = ang(p, d.r); let da = a - d.a; if (da > 180) da -= 360; if (da < -180) da += 360; const now = performance.now(), dt = Math.max(8, now - d.t);
+        d.a = a; d.t = now; d.x.a += da; d.moved += Math.abs(da); d.x.v = d.x.v * 0.4 + (da * 16 / dt) * 0.6; };
+      const end = () => { const x = d.x, tap = d.moved <= 6; if (performance.now() - d.t > 90) x.v *= 0.2; d = null; return { x, tap }; };
+      document.addEventListener('touchstart', e => { const x = recs.find(x => x.r.contains(e.target)); if (!x || e.touches.length !== 1) return; e.preventDefault(); begin(x, e.touches[0]); }, { passive: false, capture: true });
+      document.addEventListener('touchmove', e => { if (!d || !e.touches.length) return; e.preventDefault(); move(e.touches[0]); }, { passive: false });
+      document.addEventListener('touchend', () => { if (!d) return; const { x, tap } = end(); if (tap) { const a = x.g.closest('a'); if (a) a.click(); } });
+      document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; const x = recs.find(x => x.r.contains(e.target)); if (x) { e.preventDefault(); begin(x, e); } });
+      window.addEventListener('pointermove', e => { if (d && e.pointerType === 'mouse') move(e); });
+      let block = false; window.addEventListener('pointerup', e => { if (d && e.pointerType === 'mouse') block = !end().tap; });
+      document.addEventListener('click', e => { if (block && e.target.closest && e.target.closest('.gmini')) { e.preventDefault(); e.stopPropagation(); } block = false; }, true);
+      (function tick(){
+        for (const x of recs) {
+          const play = (x.vis || x.hov) && !calm; x.g.classList.toggle('on', play);
+          if (!(d && d.x === x)) { if (play) x.v += (RPM - x.v) * 0.035; else { x.v *= 0.965; if (Math.abs(x.v) < 0.01) x.v = 0; } x.a += x.v; }
+          const s = (x.a % 360).toFixed(2) + 'deg'; if (x.r.style.getPropertyValue('--spin') !== s) x.r.style.setProperty('--spin', s);
+        }
+        requestAnimationFrame(tick);
+      })();
+    }
+  }
 }
