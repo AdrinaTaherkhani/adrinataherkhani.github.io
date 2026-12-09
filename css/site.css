@@ -263,12 +263,11 @@ body.page .dots code{font:inherit;background:none;padding:0}
 .jc:not(.mini) .jc-disc::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;background:conic-gradient(from 25deg,transparent 0 7%,rgba(255,255,255,.24) 12%,transparent 18% 50%,rgba(255,255,255,.16) 62%,transparent 68%);mix-blend-mode:screen}
 .jc-t{position:relative;z-index:1;text-shadow:0 1px 8px rgba(0,0,0,.75)}
 .jc:hover .jc-disc,.jc:focus-visible .jc-disc{transform:scale(1.04);box-shadow:0 16px 30px rgba(0,0,0,.3),0 3px 6px rgba(0,0,0,.2)}
-.jc:not(.mini):hover .jc-disc::before,.jc:not(.mini):focus-visible .jc-disc::before{animation:discSpin 1.8s linear infinite}
 /* the records can also be turned by hand; holding one stops it like a hand on vinyl */
 .jc-disc::before{rotate:var(--spin,0deg)}
 @media (hover:hover){.jc:not(.mini){cursor:grab;user-select:none;-webkit-user-select:none}.jc:not(.mini) .jc-disc{touch-action:none}}
 .jc.grab{cursor:grabbing}
-.jc.grab .jc-disc::before{animation-play-state:paused}
+/* the turning itself is done by the page script: a motor under the mouse, and your hand when you grab */
 .post-head{display:flex;gap:18px;align-items:center}
 .jc.mini{width:auto;flex:none;padding:0}
 .jc.mini .jc-disc{width:84px;padding:0;position:relative}
