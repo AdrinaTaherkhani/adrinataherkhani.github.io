@@ -97,6 +97,11 @@ body.gwhirl [data-card] img{filter:blur(1px)}
 /* the tone arm swings onto the record while the mouse is on its gramophone */
 .gph-arm{transform-origin:200px 26px;transition:rotate .8s cubic-bezier(.3,.7,.2,1)}
 .gph:hover .gph-arm,.gph:focus-within .gph-arm{rotate:18deg}
+/* the shoe is a cut-out that can lean and turn in 3D */
+.sh-rig{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:50% 78%;transform:rotateX(var(--shx,0deg)) rotateY(var(--shy,0deg)) rotateZ(var(--shz,0deg))}
+.sh-rig img{filter:drop-shadow(0 calc(var(--shk,0) * 22px) calc(var(--shk,0) * 18px) rgba(0,0,0,.28))}
+body.shoe-hover,body.shoe-hover *{cursor:grab!important}
+body.shoe-grab,body.shoe-grab *{cursor:grabbing!important}
 /* projects: lift + image push on hover, cards rise in when the part is zoomed, pop-up flips up */
 .pc{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
 .pc:hover{transform:translateY(-7px)}
@@ -217,7 +222,9 @@ em,cite{font-style:normal}</style>
       <p style="margin:0;font-size:12.5px;font-style:normal;color:#333333">{{L_fopen}}</p>
     </div>
 
-    <img src="img/shoe.jpg" alt="Black patent stiletto pump, side view" style="position:absolute;left:88px;top:96px;width:431px;height:331px;mix-blend-mode:multiply">
+    <div class="shoe3d" style="position:absolute;left:88px;top:96px;width:431px;height:331px;perspective:900px;pointer-events:none">
+      <div class="sh-rig"><img src="img/shoe-cut.png" alt="Black patent stiletto pump, side view" style="position:absolute;inset:0;width:100%;height:100%"></div>
+    </div>
     <div aria-hidden="true" style="position:absolute;left:0;right:0;top:423px;height:1px;background:#BDBDBD"></div>
     <div aria-hidden="true" style="position:absolute;left:88px;top:424px;width:431px;height:48px;overflow:hidden;opacity:0.13;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)">
       <img src="img/shoe.jpg" alt="" style="position:absolute;left:0;top:-5px;width:431px;height:331px;transform:scaleY(-1);transform-origin:top;mix-blend-mode:multiply">
