@@ -115,18 +115,18 @@ export function mount(canvas, texUrl, solo){
   camera.position.set(0, 2.23, D); camera.lookAt(0, 2.23, 0);
 
   // ---- turning it by hand: within a graceful range, and always back to its pose ----
-  // yaw: turn to the side (up to about 40 degrees); pitch: tip it up to show the red sole (up to about 70 degrees)
-  const MAXY = 0.7, MAXP = 1.22, MINP = -0.2, ray = new Raycaster(), ndc = new Vector2(), e3 = new Euler(0, 0, 0, 'YXZ');
-  const ang = { y: 0, p: 0 }, vel = { y: 0, p: 0 }, aim = { y: 0, p: 0 }; let drag = null, hover = false, moved = false, ready = false;
+  // yaw: turn to the side (up to about 55 degrees); pitch: tip it up to show the red sole (up to about 80 degrees), or back a little
+  const MAXY = 0.95, MAXP = 1.4, MINP = -0.45, ray = new Raycaster(), ndc = new Vector2(), e3 = new Euler(0, 0, 0, 'YXZ');
+  const ang = { y: 0, p: 0 }, vel = { y: 0, p: 0 }, aim = { y: 0, p: 0 }; let drag = null, hover = false, moved = false, ready = false, letGo = 0;
   const rect = () => canvas.getBoundingClientRect();
   const hit1 = (cx, cy) => { const r = rect(); ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObject(shoe, true).length > 0; };
   const hit = e => hit1(e.clientX, e.clientY);
   // grabbing forgives a near miss, so the thin heel and the toe are easy to catch
   const near = e => hit(e) || [[-14,0],[14,0],[0,-14],[0,14],[-10,-10],[10,10],[-10,10],[10,-10],[-7,0],[7,0],[0,-7],[0,7],[-22,0],[22,0],[0,-22],[0,22]].some(([a, b]) => hit1(e.clientX + a, e.clientY + b));
   // past the end of the range it gives a little, like a hand meeting resistance, and never further
-  const soft = (v, lo, hi) => v > hi ? hi + (1 - Math.exp(-(v - hi) * 1.2)) * 0.25 : v < lo ? lo - (1 - Math.exp(-(lo - v) * 1.2)) * 0.25 : v;
+  const soft = (v, lo, hi) => v > hi ? hi + (1 - Math.exp(-(v - hi) * 0.9)) * 0.35 : v < lo ? lo - (1 - Math.exp(-(lo - v) * 0.9)) * 0.35 : v;
   const begin = p => { drag = { x: p.clientX, y: p.clientY, y0: aim.y, p0: aim.p }; moved = false; if (window.getSelection) window.getSelection().removeAllRanges(); document.body.classList.add('shoe-grab'); };
-  const follow = p => { const r = rect(), k = 5.5 / r.width;   // light to the touch: a small movement of the hand turns it
+  const follow = p => { const r = rect(), k = 7.5 / r.width;   // light to the touch: a small movement of the hand turns it
     aim.y = soft(drag.y0 + (p.clientX - drag.x) * k, -MAXY, MAXY); aim.p = soft(drag.p0 + (p.clientY - drag.y) * k, MINP, MAXP);
     if (Math.abs(p.clientX - drag.x) + Math.abs(p.clientY - drag.y) > 4) moved = true; };
   const onDown = e => { if (e.pointerType === 'touch' || !ready || !active() || !near(e)) return; begin(e); e.preventDefault(); };
@@ -137,8 +137,8 @@ export function mount(canvas, texUrl, solo){
     hover = ready && u > 0.05 && u < 0.95 && v > 0.08 && v < 0.92 && active();
     document.body.classList.toggle('shoe-hover', hover && hit(e));
     // resting under the pointer it only leans a touch toward it
-    aim.y = hover ? (u - 0.5) * 0.22 : 0; aim.p = hover ? (v - 0.5) * 0.12 : 0; };
-  const onUp = () => { if (!drag) return; drag = null; aim.y = 0; aim.p = 0; document.body.classList.remove('shoe-grab');   // let go: back to its pose
+    aim.y = hover ? (u - 0.5) * 0.36 : 0; aim.p = hover ? (v - 0.5) * 0.2 : 0; };
+  const onUp = () => { if (!drag) return; drag = null; letGo = performance.now(); document.body.classList.remove('shoe-grab');   // let go: it keeps its swing for a moment, then goes home
     if (moved) { const stop = e => { e.preventDefault(); e.stopPropagation(); }; document.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => document.removeEventListener('click', stop, true), 400); } };
   document.addEventListener('selectstart', e => { if (drag) e.preventDefault(); }, true);
   document.addEventListener('pointerdown', onDown, true); window.addEventListener('pointermove', onMove, { passive: true });
@@ -159,8 +159,9 @@ export function mount(canvas, texUrl, solo){
     if (W > 0 && (Math.abs(W - w) > 2 || Math.abs(H - h) > 2)) { w = W; h = H; renderer.setSize(w, h, false); }
     // under the hand it follows smoothly; let go and it carries on a touch, then glides softly home with no wobble
     for (const a of ['y', 'p']) {
-      if (drag) { const step = (aim[a] - ang[a]) * 0.35; vel[a] = step; ang[a] += step; }
-      else { vel[a] = vel[a] * 0.7 + (aim[a] - ang[a]) * 0.025; ang[a] += vel[a]; } }
+      if (drag) { const step = (aim[a] - ang[a]) * 0.55; vel[a] = step; ang[a] += step; }
+      else if (letGo && performance.now() - letGo < 700) { vel[a] *= 0.9; ang[a] = soft(ang[a] + vel[a], a === 'y' ? -MAXY : MINP, a === 'y' ? MAXY : MAXP); }   // carries on with the hand's momentum
+      else { if (letGo) { letGo = 0; aim.y = 0; aim.p = 0; } vel[a] = vel[a] * 0.72 + (aim[a] - ang[a]) * 0.022; ang[a] += vel[a]; } }
     rig.quaternion.setFromEuler(e3.set(-ang.p, ang.y, 0));
     shadow.material.opacity = 1 - 0.55 * Math.min(1, Math.abs(ang.p) / 1.2);
     renderer.render(scene, camera);
